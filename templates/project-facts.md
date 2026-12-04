@@ -20,3 +20,9 @@ marker and the one in AGENTS.md. Replace the angle brackets with real values. --
 ## Release
 
 - <flow>: <one line, pointer to the runbook or skill that owns it>
+
+## Checker configuration
+
+- The checkers read project facts from harness.json at the repo root
+  (schema: HARNESS.md). Declare what this project bends: budget exclusions,
+  pointer skip prefixes, orphan scan scope, runbook list.

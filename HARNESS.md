@@ -27,6 +27,37 @@ A project using this harness has, by construction:
 Each checker is a small script with a unit test under `tests/`. CI runs
 `scripts/check-all.py` on every pull request (`.github/workflows/drift.yml`).
 
+## Project configuration
+
+Project facts the checkers need live in an optional `harness.json` at the repo
+root, copied from `templates/harness.json`. Every key is optional; an absent
+key falls back to the built-in default, and CLI flags override the file.
+
+| Section | Key | Default | Purpose |
+| --- | --- | --- | --- |
+| budget | lines | 150 | line budget for the core file |
+| budget | exclude_blocks | [] | marker pairs whose generated blocks are not counted |
+| pointers | match | path | path: tokens with a slash or extension; extension: extension-bearing tokens only |
+| pointers | skip_prefixes | [] | prefixes the repo does not own, e.g. external checkouts |
+| orphans | scan | rules, runbooks, docs, recursive | globs of live docs |
+| orphans | entry_points | AGENTS.md, HARNESS.md, README.md, ARCHIVE.md | doc names exempt from the orphan check |
+| status | runbooks | runbooks/ | runbook files or directories that must carry a status line |
+
+A real configuration, from a project whose core carries a generated indexer
+block, whose live docs are top-level files, and whose runbooks live in docs/:
+
+```json
+{
+  "budget": {"lines": 360,
+             "exclude_blocks": [["<!-- gitnexus:start -->",
+                                 "<!-- gitnexus:end -->"]]},
+  "pointers": {"match": "extension", "skip_prefixes": ["repos/"]},
+  "orphans": {"scan": ["docs/*.md"]},
+  "status": {"runbooks": ["docs/cran-submission.md",
+                          "docs/cran-preparation.md"]}
+}
+```
+
 ## Extending it
 
 Add a checker only when a project earns it. The pattern is always the same:

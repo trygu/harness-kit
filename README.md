@@ -15,7 +15,8 @@ Read `HARNESS.md` for the guarantees and the checker table. Start with
 
 `init.sh` runs every checker against the repo and prints the `FILL` markers
 that mark where a project declares its own facts. Fill those, then keep
-`scripts/check-all.py` green.
+`scripts/check-all.py` green. Checkers read optional project facts from a
+`harness.json` at the repo root; the schema and defaults are in `HARNESS.md`.
 
 ## Layout
 
