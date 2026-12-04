@@ -1,0 +1,23 @@
+// harness.json: project facts for the checkers. Copy this file to the repo
+// root and edit. Full-line // comments are allowed; every key is optional
+// and an absent key falls back to the default shown here. CLI flags on each
+// checker override the file.
+{
+  "budget": {
+    "core": "AGENTS.md",
+    "lines": 150,
+    "exclude_blocks": []
+  },
+  "pointers": {
+    "core": "AGENTS.md",
+    "match": "path",
+    "skip_prefixes": []
+  },
+  "orphans": {
+    "scan": ["rules/**/*.md", "runbooks/**/*.md", "docs/**/*.md"],
+    "entry_points": ["AGENTS.md", "HARNESS.md", "README.md", "ARCHIVE.md"]
+  },
+  "status": {
+    "runbooks": ["runbooks"]
+  }
+}

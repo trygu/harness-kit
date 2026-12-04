@@ -37,6 +37,38 @@ class OrphanTests(unittest.TestCase):
             (Path(tmp) / "AGENTS.md").write_text("See `rules/a.md` and `rules/b.md`.\n")
             self.assertEqual(check_orphans.main(["--root", tmp]), 0)
 
+    def test_scan_glob_scopes_to_toplevel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs" / "top.md").write_text("t")
+            (root / "docs" / "adr").mkdir()
+            (root / "docs" / "adr" / "deep.md").write_text("d")
+            (root / "AGENTS.md").write_text("See `docs/top.md`.\n")
+            self.assertEqual(check_orphans.find_orphans(tmp),
+                             ["docs/adr/deep.md"])
+            self.assertEqual(
+                check_orphans.find_orphans(tmp, scan=("docs/*.md",)), [])
+
+    def test_config_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs" / "top.md").write_text("t")
+            (root / "docs" / "adr").mkdir()
+            (root / "docs" / "adr" / "deep.md").write_text("d")
+            (root / "AGENTS.md").write_text("See `docs/top.md`.\n")
+            cfg = root / "harness.json"
+            cfg.write_text('{"orphans": {"scan": ["docs/*.md"]}}')
+            self.assertEqual(
+                check_orphans.main(["--config", str(cfg), "--root", tmp]), 0)
+
+    def test_exempt_option(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.build(tmp, referenced=False)
+            self.assertEqual(
+                check_orphans.find_orphans(tmp, exempt=("a.md", "b.md")), [])
+
 
 if __name__ == "__main__":
     unittest.main()

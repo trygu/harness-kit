@@ -1,28 +1,65 @@
 #!/usr/bin/env python3
-"""The always-loaded core file stays under a line budget."""
+"""The always-loaded core file stays under a line budget.
+
+Machine-generated sections between declared marker pairs are excluded from
+the count: the budget constrains what the project writes, not what a
+generator emits. Declare the marker pairs in harness.json
+(budget.exclude_blocks) or with --exclude-block.
+"""
 import argparse
+import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import harness_config
+
 DEFAULT_BUDGET = 150
 
 
-def count_lines(path):
-    return len(Path(path).read_text(encoding="utf-8").splitlines())
+def strip_blocks(text, blocks):
+    """Remove each (start, end) marker pair, markers included."""
+    for start, end in blocks:
+        pattern = re.escape(start) + ".*?" + re.escape(end)
+        text = re.sub(pattern, "", text, flags=re.DOTALL)
+    return text
+
+
+def count_lines(path, blocks=()):
+    """Line count of the file with the excluded blocks removed."""
+    text = Path(path).read_text(encoding="utf-8")
+    return len(strip_blocks(text, blocks).splitlines())
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--budget", type=int, default=DEFAULT_BUDGET)
-    parser.add_argument("--core", default=str(ROOT / "AGENTS.md"))
+    parser.add_argument("--config", default=None, help="path to harness.json")
+    parser.add_argument("--core", default=None)
+    parser.add_argument("--budget", type=int, default=None)
+    parser.add_argument("--exclude-block", nargs=2, action="append",
+                        default=None, metavar=("START", "END"),
+                        help="marker pair whose block is excluded "
+                             "(repeatable)")
     args = parser.parse_args(argv)
-    n = count_lines(args.core)
-    if n > args.budget:
-        print(f"core file is {n} lines, over the budget of {args.budget}",
+    try:
+        cfg = harness_config.section(harness_config.load(args.config), "budget")
+    except FileNotFoundError as exc:
+        print(f"harness config not found: {exc}", file=sys.stderr)
+        return 1
+    core = args.core or cfg.get("core", str(ROOT / "AGENTS.md"))
+    budget = (args.budget if args.budget is not None
+              else int(cfg.get("lines", DEFAULT_BUDGET)))
+    blocks = (tuple(map(tuple, args.exclude_block)) if args.exclude_block
+              else tuple(tuple(pair) for pair in cfg.get("exclude_blocks", [])))
+    n = count_lines(core, blocks)
+    if n > budget:
+        print(f"core file is {n} lines, over the budget of {budget}",
               file=sys.stderr)
         return 1
-    print(f"core file {n} lines, budget {args.budget}")
+    print(f"core file {n} lines, budget {budget}")
     return 0
 
 

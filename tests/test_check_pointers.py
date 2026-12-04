@@ -29,6 +29,35 @@ class PointerTests(unittest.TestCase):
         content = "Use `FILL` and `YYYY-MM-DD` and `a b` and `s3://bucket`.\n"
         self.assertEqual(check_pointers.extract(content), [])
 
+    def test_extension_match_ignores_slash_tokens(self):
+        content = "Branch `docs/java-history-reference` lives in " \
+                  "`rules/a.md`.\n"
+        self.assertEqual(check_pointers.extract(content, match="extension"),
+                         ["rules/a.md"])
+        self.assertIn("docs/java-history-reference",
+                      check_pointers.extract(content))
+
+    def test_skip_prefix_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            content = "See `repos/external/docs/tui.md`.\n"
+            self.assertEqual(check_pointers.check(content, tmp),
+                             ["repos/external/docs/tui.md"])
+            self.assertEqual(
+                check_pointers.check(content, tmp, skip=("repos/",)), [])
+
+    def test_config_drives_match_and_skip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            core = root / "core.md"
+            core.write_text("Branch `docs/java-history-reference` and "
+                            "`repos/ext/docs/tui.md`.\n")
+            cfg = root / "harness.json"
+            cfg.write_text('{"pointers": {"match": "extension", '
+                           '"skip_prefixes": ["repos/"]}}')
+            self.assertEqual(
+                check_pointers.main(["--config", str(cfg),
+                                     "--core", str(core), "--root", tmp]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

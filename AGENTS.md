@@ -49,3 +49,5 @@ marker and the one in that file. -->
 - `scripts/check-pointers.py`, `scripts/check-orphans.py`,
   `scripts/check-budget.py`, `scripts/check-status.py`,
   `scripts/archive-index.py`, driven together by `scripts/check-all.py`.
+- Project facts for the checkers: harness.json at the repo root; schema and
+  defaults in `HARNESS.md`.

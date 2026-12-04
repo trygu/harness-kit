@@ -8,6 +8,15 @@ rc=0
 python3 scripts/check-all.py || rc=$?
 
 echo
+echo "== Checker configuration =="
+if [ -f harness.json ]; then
+  echo "harness.json found; the checkers read it."
+else
+  echo "No harness.json: checkers use built-in defaults."
+  echo "Copy templates/harness.json to the repo root to declare project facts."
+fi
+
+echo
 echo "== Slots to fill =="
 if grep -rn "FILL" AGENTS.md templates/ 2>/dev/null; then
   echo
