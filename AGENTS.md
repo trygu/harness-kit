@@ -39,7 +39,7 @@ and the project's own docs. Pointers must resolve
 - Rules: `rules/context-budget.md`, `rules/single-source-of-truth.md`,
   `rules/lifecycle.md`, `rules/enforcement.md`, `rules/tdd.md`,
   `rules/done.md`, `rules/code-intelligence.md`,
-  `rules/product-clean.md`.
+  `rules/one-way-doors.md`, `rules/product-clean.md`.
 - Adoption runbook: `runbooks/adoption.md`.
 - Code intelligence: `runbooks/gitnexus.md`.
 - Archive: `ARCHIVE.md`.
