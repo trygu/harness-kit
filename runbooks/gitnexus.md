@@ -44,4 +44,5 @@ echo ".gitnexus/" >> .gitignore
 
 This is the one AI artifact a product repo may hold, and only in this form:
 an uncommitted local index. Committed agent tooling — instructions, skills,
-MCP config — belongs in the harness repo, never in the product.
+MCP config — belongs in the harness repo, never in the product; the
+boundary is `rules/product-clean.md`, enforced by `scripts/check-product.py`.

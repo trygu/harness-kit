@@ -22,5 +22,13 @@
   },
   "status": {
     "runbooks": ["runbooks"]
+  },
+  "product": {
+    // Product repos the harness shepherds — submodules or managed clones
+    // under repos/, e.g. "repos/my-product". Empty or absent: the product
+    // scan skips. Optional keys: forbidden (replaces the default
+    // deny-list), allow (written-down exceptions), skip_dirs (never
+    // descend). Defaults are documented in scripts/check-product.py.
+    "paths": []
   }
 }

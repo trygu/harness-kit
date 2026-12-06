@@ -23,6 +23,7 @@ A project using this harness has, by construction:
 | `scripts/check-orphans.py` | every live doc has at least one referrer |
 | `scripts/check-status.py` | runbooks carry a status line |
 | `scripts/check-tdd.py` | every checker ships with a test |
+| `scripts/check-product.py` | product repos stay free of agent artifacts |
 | `scripts/archive-index.py` | the archive index matches its sections |
 | `scripts/check-all.py` | all of the above, in one command |
 
@@ -45,6 +46,10 @@ key falls back to the built-in default, and CLI flags override the file.
 | orphans | scan | rules, runbooks, docs, recursive | globs of live docs |
 | orphans | entry_points | AGENTS.md, HARNESS.md, README.md, ARCHIVE.md | doc names exempt from the orphan check |
 | status | runbooks | runbooks/ | runbook files or directories that must carry a status line |
+| product | paths | [] | product repos to scan; empty skips the check |
+| product | forbidden | built-in | deny-list of agent-artifact names; replaces the default |
+| product | allow | [] | deny-list matches tolerated here, as written-down exceptions |
+| product | skip_dirs | built-in | dirs the scan never descends into, incl. .gitnexus |
 
 A real configuration, from a project whose core carries a generated indexer
 block, whose live docs are top-level files, and whose runbooks live in docs/:

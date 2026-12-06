@@ -14,4 +14,30 @@
 6. As work finishes, archive it per `rules/lifecycle.md` and let the orphan and
    pointer checkers keep the tree honest.
 
+## The superproject shape
+
+The recommended topology keeps the code repo free of the harness: the
+harness is its own repo, and each product is a git submodule (or a managed
+clone) under it.
+
+```
+my-harness/           <- this scaffold: AGENTS.md, rules/, scripts/, CI
+└── repos/<product>   <- git submodule; product code only, no AI artifacts
+```
+
+1. `git submodule add <url> repos/<product>`, or clone under `repos/`.
+2. Declare it in harness.json: `product.paths`. `scripts/check-product.py`
+   then keeps the product free of agent artifacts
+   (`rules/product-clean.md`); a `.gitnexus/` index inside it stays a
+   local, gitignored artifact (`runbooks/gitnexus.md`).
+3. When the product moves, commit the updated submodule pointer in the
+   harness repo: that commit is the snapshot — rules and product version
+   together.
+4. CI checks out with `submodules: recursive` so the product scan sees
+   the product; `init.sh` fails loudly on uninitialized submodules.
+
+The embedded shape — steps 1 to 6 above — works too, but then product and
+harness share a tree, and there is no product boundary for the policy to
+protect.
+
 Do not add a checker until a project earns it. See `HARNESS.md` for the pattern.

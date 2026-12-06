@@ -3,8 +3,22 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 
-echo "== Checkers =="
 rc=0
+if [ -f .gitmodules ]; then
+  echo "== Submodules =="
+  uninit=$(git submodule status --recursive 2>/dev/null | grep '^-' || true)
+  if [ -n "$uninit" ]; then
+    echo "uninitialized submodules: the harness cannot see its products" >&2
+    echo "$uninit" >&2
+    echo "fix: git submodule update --init --recursive" >&2
+    rc=1
+  else
+    echo "all submodules initialized"
+  fi
+  echo
+fi
+
+echo "== Checkers =="
 python3 scripts/check-all.py || rc=$?
 
 echo

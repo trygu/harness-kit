@@ -19,6 +19,7 @@ CHECKERS = [
     ("check-orphans", []),
     ("check-status", []),
     ("check-tdd", []),
+    ("check-product", []),
     ("archive-index", ["--check"]),
 ]
 

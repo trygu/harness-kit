@@ -38,7 +38,8 @@ and the project's own docs. Pointers must resolve
 - Harness meta: `HARNESS.md`, `README.md`.
 - Rules: `rules/context-budget.md`, `rules/single-source-of-truth.md`,
   `rules/lifecycle.md`, `rules/enforcement.md`, `rules/tdd.md`,
-  `rules/done.md`, `rules/code-intelligence.md`.
+  `rules/done.md`, `rules/code-intelligence.md`,
+  `rules/product-clean.md`.
 - Adoption runbook: `runbooks/adoption.md`.
 - Code intelligence: `runbooks/gitnexus.md`.
 - Archive: `ARCHIVE.md`.
@@ -50,6 +51,7 @@ and the project's own docs. Pointers must resolve
 - `scripts/check-pointers.py`, `scripts/check-orphans.py`,
   `scripts/check-budget.py`, `scripts/check-fill.py`,
   `scripts/check-status.py`, `scripts/check-tdd.py`,
-  `scripts/archive-index.py`, driven together by `scripts/check-all.py`.
+  `scripts/check-product.py`, `scripts/archive-index.py`, driven
+  together by `scripts/check-all.py`.
 - Project facts for the checkers: harness.json at the repo root; schema and
   defaults in `HARNESS.md`.
