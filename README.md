@@ -144,9 +144,10 @@ on every pull request, checking out submodules recursively.
 
 ### 3. Wire code intelligence (recommended)
 
-Ask the agent: *"wire gitnexus per `runbooks/gitnexus.md`"* — it
-installs, indexes, and commits the managed block. One time per machine:
-`gitnexus setup` writes the editor MCP configs.
+Ask the agent to wire gitnexus — the paste-ready prompt is in
+"Paste-ready prompts" below. It installs, indexes, and commits the
+managed block. One time per machine: `gitnexus setup` writes the editor
+MCP configs.
 
 ### Adoption is done when
 
@@ -191,7 +192,9 @@ not a benchmarked result; test it against your own workload before you
 believe it. The docs are the prompt; the proof commands are the feedback
 loop.
 
-The paste-ready first-session prompt is in "Getting started", step 2.
+The paste-ready prompts are the interface: the first-session handoff is
+in "Getting started", step 2, and the reusable ones are collected in
+"Paste-ready prompts" below.
 
 The tool matters less than the contract: the agent exits on proof, never
 on the appearance of completion (`rules/done.md`), and it names a one-way
@@ -200,6 +203,79 @@ door before walking through it (`rules/one-way-doors.md`).
 For larger work, bound the agents themselves by domain: one launcher per
 role, a canonical skill owning the detail, permissions denying what the
 role must never touch, builder apart from grader (`rules/agent-roles.md`).
+
+## Paste-ready prompts
+
+The interface between you and the agent is a paste-ready block: an
+imperative task, the proof it must exit on, and the guardrails it must
+not cross — above all, never pushing or publishing without your explicit
+yes (the agent names a one-way door before walking through it,
+`rules/one-way-doors.md`). The one-time adoption handoff is in Getting
+started, step 2; the reusable prompts are here. Adapt the
+`<angle-bracket>` parts to your workflow, then paste.
+
+**Do a task**
+
+> Read `AGENTS.md`. Then do this: <the task>. Consult the code graph
+> before editing — impact first, never a text search as a substitute
+> (`rules/code-intelligence.md`). Write the failing test first for any
+> new checker. Run the declared proof in section 5 and the unit tests,
+> and iterate until they are green. Report what you changed and the
+> proof output. Do not push or publish anything.
+
+**Review a change**
+
+> Review the current working diff against `AGENTS.md` and `rules/`.
+> Confirm the declared proof is green, no agent artifact leaked into a
+> product, every commit subject is conventional, and no one-way door was
+> walked without an explicit yes. Report findings as a short list. Do
+> not commit, merge, or push.
+
+**Fix a red check**
+
+> Run `python3 scripts/check-all.py` and `python3 -m unittest discover
+> -s tests`. Fix what is red at the root cause — test-first if a checker
+> changed. Do not weaken a check to make it pass; if one cannot be made
+> green honestly, stop and escalate. Do not push.
+
+**Wire or refresh code intelligence**
+
+> Wire gitnexus per `runbooks/gitnexus.md`: install it, run `gitnexus
+> setup`, index this repo and every product, and commit the managed
+> block in `AGENTS.md`. Keep `.gitnexus/` gitignored and never commit
+> the index. Re-run when the index reports stale. Do not push.
+
+**Add a product**
+
+> Add <product-url> as a product: run `scripts/add-product.py
+> <product-url>`, declare it in `harness.json` (`product.paths`), fill
+> section 5 of `AGENTS.md` with its proof, and re-run the proof until it
+> is green. Do not push or publish.
+
+**Scope a change before editing**
+
+> Before touching code, map the blast radius with the code graph
+> (`rules/code-intelligence.md`): run `context` on the symbols involved,
+> then `impact` (upstream) on each. Report what calls them, the execution
+> flows they sit in, and any HIGH or CRITICAL risk. This is a read-only
+> pass — change nothing. Do not push or publish.
+
+**Refactor a symbol safely**
+
+> Refactor `<the symbol>` per `rules/code-intelligence.md`: run `impact`
+> first to know the blast radius, then rename or extract through the
+> graph — never find-and-replace a symbol that has callers. After
+> editing, run `detect_changes` to bound the blast radius, then the
+> declared proof in section 5 and the unit tests until they are green.
+> Do not push or publish anything.
+
+**Archive finished work**
+
+> Read `rules/lifecycle.md`. Summarize this finished work into an
+> `ARCHIVE.md` entry (`## Title (YYYY-MM-DD)`, appended at the end),
+> delete the files that have left the live tree, and regenerate the index
+> with `scripts/archive-index.py` — never hand-edit it. Run
+> `python3 scripts/check-all.py` until it is green. Do not push.
 
 ## Tour of the repo
 
