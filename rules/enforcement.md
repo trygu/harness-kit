@@ -1,7 +1,8 @@
 # Enforcement
 
 A rule alone is aspirational. The enforcement ladder turns a rule into a
-guarantee: rule, then script, then test, then CI.
+guarantee: rule, script, test, CI, every rung required. The writing order
+is set by `rules/tdd.md`: the failing test comes before the script.
 
 - State the concern in a `rules/` file.
 - Implement a checker in `scripts/` with a pure function, a `main()` returning an

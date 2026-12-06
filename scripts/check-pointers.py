@@ -64,12 +64,16 @@ def main(argv=None):
     except FileNotFoundError as exc:
         print(f"harness config not found: {exc}", file=sys.stderr)
         return 1
-    core = args.core or cfg.get("core", str(ROOT / "AGENTS.md"))
+    core = args.core or str(ROOT / cfg.get("core", "AGENTS.md"))
     root = args.root or str(ROOT)
     match = args.match or cfg.get("match", "path")
     skip = (tuple(args.skip) if args.skip
             else tuple(cfg.get("skip_prefixes", [])))
-    content = Path(core).read_text(encoding="utf-8")
+    try:
+        content = Path(core).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        print(f"core file not found: {core}", file=sys.stderr)
+        return 1
     missing = check(content, root, skip, match)
     if missing:
         for token in missing:

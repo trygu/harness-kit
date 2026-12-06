@@ -42,11 +42,17 @@ class TddTests(unittest.TestCase):
                      ["test_check_foo_bar.py"])
             self.assertEqual(check_tdd.main(["--root", tmp]), 0)
 
+    def test_underscore_name_is_held_to_the_floor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.repo(tmp, ["check_foo.py"], [])
+            self.assertEqual(check_tdd.main(["--root", tmp]), 1)
+
     def test_missing_tests_dir_fails(self):
-        root = Path(tempfile.mkdtemp())
-        (root / "scripts").mkdir()
-        (root / "scripts" / "check-foo.py").write_text("x")
-        self.assertEqual(check_tdd.main(["--root", str(root)]), 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            (root / "scripts" / "check-foo.py").write_text("x")
+            self.assertEqual(check_tdd.main(["--root", tmp]), 1)
 
     def test_no_scripts_dir_skips(self):
         with tempfile.TemporaryDirectory() as tmp:

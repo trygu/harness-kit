@@ -1,7 +1,7 @@
 # Project facts
 
-<!-- FILL: copy the block below into AGENTS.md section 5, then delete both this
-marker and the one in AGENTS.md. Replace the angle brackets with real values. -->
+<!-- FILL: copy the block below into AGENTS.md section 5, replace the angle
+brackets with real values, then delete this marker. -->
 
 ## Sources of truth
 

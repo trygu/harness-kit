@@ -13,8 +13,9 @@ Read `HARNESS.md` for the guarantees and the checker table. Start with
 ./init.sh          # validate the layout and list the slots to fill
 ```
 
-`init.sh` runs every checker against the repo and prints the `FILL` markers
-that mark where a project declares its own facts. Fill those, then keep
+`init.sh` runs every checker against the repo and flags any leftover `FILL`
+markers in the core. `templates/project-facts.md` is the slot template: copy
+it into section 5 of `AGENTS.md`, replace it with your own facts, then keep
 `scripts/check-all.py` green. Checkers read optional project facts from a
 `harness.json` at the repo root; the schema and defaults are in `HARNESS.md`.
 

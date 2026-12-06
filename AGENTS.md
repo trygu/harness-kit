@@ -4,7 +4,7 @@ Always-loaded core. Rules and a map, not knowledge. Keep it under the line
 budget (`scripts/check-budget.py`). Push detail into `rules/`, `HARNESS.md`
 and the project's own docs. Pointers must resolve
 (`scripts/check-pointers.py`); unreferenced docs are stale
-(`scripts/check-orphans.py`). Run `scripts/check-all.py` to prove green.
+(`scripts/check-orphans.py`).
 
 ## 1. Working memory
 
@@ -28,7 +28,8 @@ and the project's own docs. Pointers must resolve
 
 ## 4. Enforcement
 
-- A rule alone is aspirational. Rule, then script, then test, then CI.
+- A rule alone is aspirational. The ladder is rule, script, test, CI;
+  the test is written first (`rules/tdd.md`).
 - `scripts/check-all.py` runs every checker; `init.sh` validates and lists slots.
 - `rules/enforcement.md`.
 

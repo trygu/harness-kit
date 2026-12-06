@@ -49,12 +49,16 @@ def main(argv=None):
     except FileNotFoundError as exc:
         print(f"harness config not found: {exc}", file=sys.stderr)
         return 1
-    core = args.core or cfg.get("core", str(ROOT / "AGENTS.md"))
+    core = args.core or str(ROOT / cfg.get("core", "AGENTS.md"))
     budget = (args.budget if args.budget is not None
               else int(cfg.get("lines", DEFAULT_BUDGET)))
     blocks = (tuple(map(tuple, args.exclude_block)) if args.exclude_block
               else tuple(tuple(pair) for pair in cfg.get("exclude_blocks", [])))
-    n = count_lines(core, blocks)
+    try:
+        n = count_lines(core, blocks)
+    except FileNotFoundError:
+        print(f"core file not found: {core}", file=sys.stderr)
+        return 1
     if n > budget:
         print(f"core file is {n} lines, over the budget of {budget}",
               file=sys.stderr)

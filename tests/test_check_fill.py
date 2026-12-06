@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
@@ -12,11 +14,17 @@ spec.loader.exec_module(check_fill)
 
 
 class FillTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.n = 0
+
     def write(self, content):
-        f = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
-        f.write(content)
-        f.close()
-        return f.name
+        self.n += 1
+        path = self.tmp / f"core-{self.n}.md"
+        path.write_text(content)
+        return str(path)
 
     def test_clean_core_passes(self):
         self.assertEqual(check_fill.main(["--core", self.write("# Core\n")]), 0)
@@ -58,6 +66,13 @@ class FillTests(unittest.TestCase):
 
     def test_missing_config_file_fails(self):
         self.assertEqual(check_fill.main(["--config", "/nonexistent/harness.json"]), 1)
+
+    def test_missing_core_fails_with_clear_message(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = check_fill.main(["--core", "/nonexistent/core.md"])
+        self.assertEqual(rc, 1)
+        self.assertIn("core file not found", err.getvalue())
 
 
 if __name__ == "__main__":

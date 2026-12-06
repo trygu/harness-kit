@@ -9,7 +9,8 @@ documentation, not slots, so only comment content counts.
 
 One project knob, declared in harness.json (fill section) or on the CLI:
 
-- core: the file scanned for leftover markers (default AGENTS.md).
+- core: the file scanned for leftover markers; a config value resolves
+  against the repo root (default AGENTS.md).
 """
 import argparse
 import re
@@ -29,7 +30,7 @@ def fill_markers(content):
     """1-based line numbers of HTML comments containing the FILL token."""
     lines = []
     for m in COMMENT_RE.finditer(content):
-        if "FILL" in m.group(1):
+        if re.search(r"\bFILL\b", m.group(1)):
             lines.append(content.count("\n", 0, m.start()) + 1)
     return lines
 
@@ -44,8 +45,12 @@ def main(argv=None):
     except FileNotFoundError as exc:
         print(f"harness config not found: {exc}", file=sys.stderr)
         return 1
-    core = args.core or cfg.get("core", str(ROOT / "AGENTS.md"))
-    content = Path(core).read_text(encoding="utf-8")
+    core = args.core or str(ROOT / cfg.get("core", "AGENTS.md"))
+    try:
+        content = Path(core).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        print(f"core file not found: {core}", file=sys.stderr)
+        return 1
     markers = fill_markers(content)
     if markers:
         name = Path(core).name

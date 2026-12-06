@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,11 +13,17 @@ spec.loader.exec_module(check_budget)
 
 
 class BudgetTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.n = 0
+
     def write(self, n):
-        f = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
-        f.write("\n".join(["line"] * n))
-        f.close()
-        return f.name
+        self.n += 1
+        path = self.tmp / f"core-{self.n}.md"
+        path.write_text("\n".join(["line"] * n))
+        return str(path)
 
     def test_under_budget_passes(self):
         self.assertEqual(check_budget.main(["--core", self.write(10), "--budget", "20"]), 0)
@@ -27,12 +35,12 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(check_budget.count_lines(self.write(5)), 5)
 
     def test_exclude_blocks_strips_generated_section(self):
-        f = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
-        f.write("a\nb\n<!-- gen:start -->\nx\ny\nz\n<!-- gen:end -->\nc\n")
-        f.close()
+        path = self.tmp / "gen.md"
+        path.write_text("a\nb\n<!-- gen:start -->\n"
+                        "x\ny\nz\n<!-- gen:end -->\nc\n")
         blocks = [("<!-- gen:start -->", "<!-- gen:end -->")]
-        self.assertEqual(check_budget.count_lines(f.name), 8)
-        self.assertEqual(check_budget.count_lines(f.name, blocks), 4)
+        self.assertEqual(check_budget.count_lines(str(path)), 8)
+        self.assertEqual(check_budget.count_lines(str(path), blocks), 4)
 
     def test_config_drives_budget(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -61,6 +69,13 @@ class BudgetTests(unittest.TestCase):
     def test_missing_config_file_fails(self):
         self.assertEqual(
             check_budget.main(["--config", "/nonexistent/harness.json"]), 1)
+
+    def test_missing_core_fails_with_clear_message(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = check_budget.main(["--core", "/nonexistent/core.md"])
+        self.assertEqual(rc, 1)
+        self.assertIn("core file not found", err.getvalue())
 
 
 if __name__ == "__main__":

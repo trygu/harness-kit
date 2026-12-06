@@ -24,7 +24,7 @@ if grep -n "FILL" AGENTS.md 2>/dev/null; then
   echo
   echo "Fill section 5 of AGENTS.md, delete the markers, re-run ./init.sh."
 else
-  echo "No FILL markers left. The project map is filled in."
+  echo "No FILL markers left in the core."
 fi
 
 exit $rc

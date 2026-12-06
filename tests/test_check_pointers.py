@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -57,6 +59,13 @@ class PointerTests(unittest.TestCase):
             self.assertEqual(
                 check_pointers.main(["--config", str(cfg),
                                      "--core", str(core), "--root", tmp]), 0)
+
+    def test_missing_core_fails_with_clear_message(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = check_pointers.main(["--core", "/nonexistent/core.md"])
+        self.assertEqual(rc, 1)
+        self.assertIn("core file not found", err.getvalue())
 
 
 if __name__ == "__main__":

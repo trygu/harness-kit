@@ -3,8 +3,8 @@
 **Status:** current. How a project takes on the harness.
 
 1. Create the repo from this template, or copy the scaffold into an existing one.
-2. Run `./init.sh`. It validates the layout, runs every checker, and prints the
-   `FILL` markers.
+2. Run `./init.sh`. It validates the layout, runs every checker, and flags any
+   leftover `FILL` markers in the core.
 3. Fill section 5 of `AGENTS.md` from `templates/project-facts.md`: declare the
    sources of truth, layout, build and release commands, and the definition of
    done. Delete the markers.
