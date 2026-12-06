@@ -97,10 +97,11 @@ git commit -m "feat: adopt the harness-kit scaffold"
 
 (Or use GitHub's "Use this template" button instead of the clone.)
 Then add your first product as a submodule — an existing repo, or one
-you create:
+you create. The helper opts into the file transport git ≥ 2.38 blocks by
+default (for local paths only) and derives the name from the URL:
 
 ```
-git -c protocol.file.allow=always submodule add <product-url> repos/myproduct
+scripts/add-product.py <product-url> [name]   # lands at repos/<name>
 ```
 
 Existing project — copy the harness files into the repo root (the
@@ -323,9 +324,9 @@ superproject, not the product's code.
   out: `git submodule update --init --recursive`.
 - **`git submodule add` fails: "transport 'file' not allowed"** — git
   blocks the file transport for submodules by default (a security
-  default since git 2.38). Add a local-path product with
-  `git -c protocol.file.allow=always submodule add <path>
-  repos/<product>`, or point at a real remote URL instead.
+  default since git 2.38). Use `scripts/add-product.py <path>` — it adds
+  the `-c protocol.file.allow=always` opt-in for local URLs — or point at
+  a real remote URL instead.
 - **"product artifact: repos/x/CLAUDE.md"** — an AI artifact leaked into
   a product. Delete it; if the project genuinely needs the path, declare
   it in `product.allow` — exceptions are written down, not silent.
