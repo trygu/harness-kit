@@ -38,8 +38,9 @@ and the project's own docs. Pointers must resolve
 - Harness meta: `HARNESS.md`, `README.md`.
 - Rules: `rules/context-budget.md`, `rules/single-source-of-truth.md`,
   `rules/lifecycle.md`, `rules/enforcement.md`, `rules/tdd.md`,
-  `rules/done.md`.
+  `rules/done.md`, `rules/code-intelligence.md`.
 - Adoption runbook: `runbooks/adoption.md`.
+- Code intelligence: `runbooks/gitnexus.md`.
 - Archive: `ARCHIVE.md`.
 - Done is proven by: `scripts/check-all.py` and the unit tests under
   `tests/`.
