@@ -40,7 +40,7 @@ and the project's own docs. Pointers must resolve
   `rules/lifecycle.md`, `rules/enforcement.md`, `rules/tdd.md`,
   `rules/done.md`, `rules/code-intelligence.md`,
   `rules/one-way-doors.md`, `rules/product-clean.md`,
-  `rules/conventional-commits.md`.
+  `rules/conventional-commits.md`, `rules/agent-roles.md`.
 - Adoption runbook: `runbooks/adoption.md`.
 - Code intelligence: `runbooks/gitnexus.md`.
 - Archive: `ARCHIVE.md`.
