@@ -351,3 +351,7 @@ superproject, not the product's code.
   project's own `AGENTS.md` section 5), and a rule for every possible
   concern — over-generalizing recreates the monolith the harness exists
   to prevent.
+
+## License
+
+MIT — see [LICENSE](LICENSE). © 2026 trygu.
