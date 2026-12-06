@@ -61,7 +61,7 @@ and the project's own docs. Pointers must resolve
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **agent-harness** (382 symbols, 633 relationships, 4 execution flows).
+This project is indexed by GitNexus as **harness-kit** (383 symbols, 634 relationships, 4 execution flows).
 
 > Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
 
@@ -85,10 +85,10 @@ This project is indexed by GitNexus as **agent-harness** (382 symbols, 633 relat
 
 | Resource | Use for |
 | --- | --- |
-| `gitnexus://repo/agent-harness/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/agent-harness/clusters` | All functional areas |
-| `gitnexus://repo/agent-harness/processes` | All execution flows |
-| `gitnexus://repo/agent-harness/process/{name}` | Step-by-step execution trace |
+| `gitnexus://repo/harness-kit/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/harness-kit/clusters` | All functional areas |
+| `gitnexus://repo/harness-kit/processes` | All execution flows |
+| `gitnexus://repo/harness-kit/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 

@@ -1,12 +1,39 @@
-# agent-harness
+# harness-kit
 
-A small, enforceable harness for coding-agent projects. It keeps the
-always-loaded context minimal, gives every concern one source of truth, and
-turns discipline into scripts and CI so drift is caught automatically.
+A kit for the **outer harness** around coding agents. An agent is a model
+plus everything wrapped around it, and most of its reliability lives in that
+wrap: the instructions it reads before acting (**guides**) and the checks that
+catch it after (**sensors**). harness-kit is that wrap — a small always-loaded
+core, rules enforced by scripts, tests and CI instead of exhortation, and a
+definition of done that means *proven*, not *looks done*.
+
+It is built for serious work with LLMs, especially small ones: a minimal,
+enforced context is what keeps a small model sharp instead of hedging.
+
+*(This kit does not run an agent and is not a runtime — it disciplines the
+runtime you already use. The framing follows current "harness engineering"
+usage: guides steer feed-forward, sensors correct feed-back.)*
 
 This README explains how to use it. `HARNESS.md` is the reference manual —
 the guarantees, the checker table, the full configuration schema. Start with
 `AGENTS.md`, the always-loaded core, then come back here.
+
+## Who this is for
+
+Anyone doing serious work with LLMs — especially smaller ones — and who is not
+one-shotting Candy Crush clones in Claude Code.
+
+You keep agents in real repos across sessions, you make multi-file changes you
+have to maintain, and you ship the products they touch. You want to *trust* the
+agent between checkpoints, so the harness carries the discipline — guides that
+steer it before it acts, sensors that make drift loud before it reaches you —
+and you stop re-reading every diff and re-explaining every rule.
+
+It is **not** for throwaway prototypes, single-prompt toys, or anyone who enjoys
+reviewing every line by hand anyway. Disposable change needs no harness; this
+earns its keep when the work repeats, the repo is real, and the model is small
+enough that context discipline is the difference between a reliable agent and a
+drifting one.
 
 ## The problem it solves
 
@@ -59,11 +86,11 @@ New project — the recommended shape keeps harness and products apart
 ("Products" below):
 
 ```
-git clone --depth 1 https://github.com/trygu/agent-harness my-harness
+git clone --depth 1 https://github.com/trygu/harness-kit my-harness
 rm -rf my-harness/.git
 cd my-harness
 git init && git add -A
-git commit -m "feat: adopt the agent-harness scaffold"
+git commit -m "feat: adopt the harness-kit scaffold"
 ```
 
 (Or use GitHub's "Use this template" button instead of the clone.)
