@@ -18,7 +18,10 @@ that its checks and proofs actually run.
   harness.json (name, agent launcher, canonical skill), and
   `scripts/check-roles.py` fails a missing launcher, an undescribed
   skill, or a launcher that does not route to its exact skill. The
-  launcher skeleton is `templates/agent-role.md`.
+  launcher skeleton is `templates/agent-role.md`. What the check proves
+  is wiring — the launcher exists and routes — not that the permissions
+  inside it hold the boundary; enforcing *what a role may do* is the
+  tool's job and review's, not the checker's.
 - Bound the role mechanically where the tool allows it: deny the
   actions it must never take. An auditor denies edit, shell and
   subagent outright; an architect allows only its own record and

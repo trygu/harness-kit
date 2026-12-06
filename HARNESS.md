@@ -8,7 +8,9 @@ core is `AGENTS.md`; this file is the manual, read it on demand.
 A project using this harness has, by construction:
 
 1. A small always-loaded core under an enforced line budget.
-2. One source of truth per concern, with duplication checked to zero.
+2. One source of truth per concern: docs the core cannot reach and broken
+   pointers are caught; semantic duplication stays a review concern, not a
+   machine check.
 3. Generated content owned by a generator with a `--check` mode and CI.
 4. A lifecycle rule that moves finished work out of the live tree.
 5. An enforcement ladder: rule, script, test, CI, so drift is loud and automatic.
@@ -20,7 +22,7 @@ A project using this harness has, by construction:
 | `scripts/check-budget.py` | the core file stays under the line budget |
 | `scripts/check-fill.py` | slot markers are gone from the core once filled |
 | `scripts/check-pointers.py` | every path the core references resolves |
-| `scripts/check-orphans.py` | every live doc has at least one referrer |
+| `scripts/check-orphans.py` | every live doc is reachable from the entry points |
 | `scripts/check-status.py` | runbooks carry a status line |
 | `scripts/check-tdd.py` | every checker ships with a test |
 | `scripts/check-product.py` | product repos stay free of agent artifacts |

@@ -57,8 +57,10 @@ By construction, a project using this harness has:
   working memory, not its library.
 - **One source of truth per concern.** Detail lives in `rules/`,
   `runbooks/`, or the project's own docs; the core points at it.
-  Duplicated docs get flagged (`scripts/check-orphans.py`,
-  `scripts/check-pointers.py`).
+  `scripts/check-orphans.py` flags any doc the core cannot reach, and
+  `scripts/check-pointers.py` fails a broken pointer — dead docs and dead
+  links are loud. (Semantic duplication is review's job, not a machine
+  check.)
 - **Enforcement, not exhortation.** Every concern that can be checked
   from the file tree has a checker under `scripts/`, a unit test under
   `tests/`, and a CI step (`.github/workflows/drift.yml` runs both on
@@ -180,11 +182,13 @@ The harness is optimized for small and local models — **Qwen 4 35B
 (MoE)**, **Qwen 3.8 27B**, and their class. That is the design target,
 not an afterthought: a core small enough for any context window, a code
 graph that carries the structural knowledge a 27B model should not have
-to hold, and checkers that turn "looks done" into "exits 0". Models of
-this class already match far larger ones on agentic coding when the
-scaffolding is right — this harness is the scaffolding, and it was
-dogfooded in sessions driven by exactly these models. The docs are the
-prompt; the proof commands are the feedback loop.
+to hold, and checkers that turn "looks done" into "exits 0". The claim
+is narrower than "small matches large": a small enforced context and a
+proof loop narrow the gap, which is what makes a 27B model driveable. It
+is a design bet, dogfooded in sessions driven by exactly these models —
+not a benchmarked result; test it against your own workload before you
+believe it. The docs are the prompt; the proof commands are the feedback
+loop.
 
 The paste-ready first-session prompt is in "Getting started", step 2.
 
