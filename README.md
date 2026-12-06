@@ -4,31 +4,239 @@ A small, enforceable harness for coding-agent projects. It keeps the
 always-loaded context minimal, gives every concern one source of truth, and
 turns discipline into scripts and CI so drift is caught automatically.
 
-Read `HARNESS.md` for the guarantees and the checker table. Start with
-`AGENTS.md`, the always-loaded core.
+This README explains how to use it. `HARNESS.md` is the reference manual —
+the guarantees, the checker table, the full configuration schema. Start with
+`AGENTS.md`, the always-loaded core, then come back here.
+
+## The problem it solves
+
+Coding agents fail in two opposite ways. Drown them in context and they
+lose the thread: a 40-file briefing produces hedged, generic work. Give
+them no guardrails and discipline decays: the rule you wrote last week is
+invisible next week, the doc nobody references is a lie, "done" means
+"looks done".
+
+This harness attacks both with the same mechanism: a small always-loaded
+core that points instead of contains, and deterministic checkers that make
+drift loud instead of gradual. A rule alone is aspirational. A rule with a
+script, a test, and a CI step is a guarantee.
+
+## What you get
+
+By construction, a project using this harness has:
+
+- **A small core.** `AGENTS.md` stays under an enforced line budget
+  (`scripts/check-budget.py`). It holds rules and pointers — the model's
+  working memory, not its library.
+- **One source of truth per concern.** Detail lives in `rules/`,
+  `runbooks/`, or the project's own docs; the core points at it.
+  Duplicated docs get flagged (`scripts/check-orphans.py`,
+  `scripts/check-pointers.py`).
+- **Enforcement, not exhortation.** Every concern that can be checked
+  from the file tree has a checker under `scripts/`, a unit test under
+  `tests/`, and a CI step (`.github/workflows/drift.yml` runs both on
+  every pull request).
+- **A lifecycle.** Finished work leaves the live tree: summarized into
+  `ARCHIVE.md`, deleted, recoverable from git history
+  (`scripts/archive-index.py`).
+- **A written definition of done.** The project declares the commands
+  whose green means done, in `AGENTS.md` section 5. An agent loop exits
+  on that proof, never on the appearance of completion
+  (`rules/done.md`).
 
 ## Quickstart
 
+Requirements: Python 3.12+ (standard library only — no pip installs) and
+git. GitHub Actions is optional; the same commands run locally.
+
+1. **Take the scaffold.** Use this repo as a template, or copy its files
+   into an existing project. The two files an agent reads first are
+   `AGENTS.md` and `HARNESS.md`.
+
+2. **Validate the layout.**
+
+   ```
+   ./init.sh
+   ```
+
+   `init.sh` is the front door: it checks for leftover `FILL` markers in
+   the core (slots the project never claimed), verifies submodules are
+   initialized, then runs every checker via `scripts/check-all.py`. Exit
+   code 0 with "all checkers pass" means the layout is sound.
+
+3. **Fill your project's facts.** `templates/project-facts.md` is the slot
+   template: copy it into section 5 of `AGENTS.md` and replace it with
+   your project's sources of truth, layout, build and release commands,
+   and definition of done. Then delete the `FILL` markers —
+   `scripts/check-fill.py` fails the build while any remain.
+
+4. **Declare project-specific facts (optional).** If the defaults don't
+   fit — a relocated core, a bigger line budget, product repos under
+   `repos/` — copy `templates/harness.json` to the repo root and adjust.
+   Every key is optional; absent keys fall back to defaults. The full
+   schema is the "Project configuration" table in `HARNESS.md`.
+
+5. **Wire code intelligence (recommended).** Index the repo with gitnexus
+   so agents consult a real code graph instead of guessing at structure:
+   `npm install -g gitnexus`, `gitnexus setup`, `gitnexus analyze`.
+   Details and the per-machine one-time setup: `runbooks/gitnexus.md`.
+
+6. **Keep it green.** The proof is always the same three commands:
+
+   ```
+   python3 scripts/check-all.py          # every checker, one command
+   python3 -m unittest discover -s tests # every checker's contract
+   ./init.sh                             # layout + everything above
+   ```
+
+   CI runs the first two on every pull request, checking out submodules
+   recursively.
+
+The step-by-step adoption runbook, including the superproject shape, is
+`runbooks/adoption.md`.
+
+## Tour of the repo
+
 ```
-./init.sh          # validate the layout and list the slots to fill
+AGENTS.md          always-loaded core: rules and a map — the model reads
+                   this first; you edit it least
+HARNESS.md         the manual: guarantees, checker table, config schema,
+                   the extension pattern
+README.md          this file: how to use the harness
+rules/             the discipline, one file per concern: context budget,
+                   single source of truth, lifecycle, enforcement, TDD
+                   order, done=proven, code intelligence, one-way doors,
+                   product-clean
+runbooks/          operational guides, each with a status line: adopting
+                   the harness, wiring gitnexus
+scripts/           the checkers (check-*.py), the shared config loader
+                   (harness_config.py), the archive generator
+                   (archive-index.py), and check-all.py, the runner
+tests/             one unit test per checker, plus smoke and dogfood
+                   tests — the checkers are held to their own standard
+templates/         harness.json and project-facts.md, the two copies you
+                   make when adopting
+.github/           CI: unit tests + check-all on every pull request
+ARCHIVE.md         append-only log of finished work, with a generated
+                   index
+init.sh            validate the layout, check submodules, run everything
 ```
 
-`init.sh` runs every checker against the repo and flags any leftover `FILL`
-markers in the core. `templates/project-facts.md` is the slot template: copy
-it into section 5 of `AGENTS.md`, replace it with your own facts, then keep
-`scripts/check-all.py` green. Checkers read optional project facts from a
-`harness.json` at the repo root; the schema and defaults are in `HARNESS.md`.
+A few things are deliberately absent: no package manager, no runtime
+dependencies, no framework. Every checker is a standalone script with a
+`main()` that returns an exit code, so any CI system, git hook, or human
+can run it.
 
-## Layout
+## Day to day: how an agent works under this harness
+
+1. **Read the core.** `AGENTS.md` is under ~150 lines by construction. It
+   says what the rules are and where the detail lives. The agent follows
+   pointers instead of carrying the library.
+2. **Consult the graph.** Before editing, the agent looks up the symbols
+   it will touch (`rules/code-intelligence.md`): what they are, who calls
+   them, what an edit would break. For small local models the graph is
+   not a luxury — it is the difference between a targeted edit and a
+   guess.
+3. **Test first when adding a checker.** The contract is written before
+   the code that satisfies it (`rules/tdd.md`): a test never seen failing
+   proves nothing.
+4. **Edit, then gate.** After the edit, `detect_changes` bounds the blast
+   radius mechanically, before any human review spends attention on it.
+5. **Run the declared proof.** The definition of done lives in
+   `AGENTS.md` section 5. Green means done; red keeps the loop alive;
+   un-greenable means stop and escalate, never ship on optimism
+   (`rules/done.md`).
+6. **Respect one-way doors.** Reversible moves happen fast. Irreversible
+   moves — pushing, publishing, migrating data, rewriting shared history —
+   get named and a human's explicit yes before anyone walks through
+   (`rules/one-way-doors.md`).
+7. **Archive when finished.** Completed work is summarized into
+   `ARCHIVE.md` and leaves the live tree (`rules/lifecycle.md`). A doc
+   nothing references is stale by definition; the orphan checker says so.
+
+## Adding your own checker
+
+One human correction earns one check: the fix a person had to make becomes
+the specification for a deterministic check, not another prose rule. The
+pattern never changes:
+
+1. A rule file in `rules/` stating the concern in one short paragraph.
+2. A failing unit test in `tests/` using a temporary fixture — the
+   contract first.
+3. The script in `scripts/`: a pure function plus a `main(argv)` returning
+   an exit code, `--config`/`--root` flags, negative cases in the test.
+4. Wiring: a line in `AGENTS.md` section 6, an entry in
+   `scripts/check-all.py`, and rows in the `HARNESS.md` tables.
+
+`scripts/check-tdd.py` enforces step 2: every `check*.py` without a test
+under `tests/` fails the build. Some concerns earn no checker — loop
+behavior (did the agent verify from the user's view?) is not tree-checkable;
+those stay rules, with fresh-context review as the backstop. Do not add a
+checker until a project earns it.
+
+## Products: the superproject shape
+
+The recommended topology keeps product code free of agent tooling. The
+harness is its own repo; each product is a git submodule under it:
 
 ```
-AGENTS.md          always-loaded core: rules and a map
-HARNESS.md         the manual: guarantees, checkers, how to extend
-rules/             the discipline, one file per concern
-runbooks/          operational guides, each with a status line
-scripts/           the checkers and the archive generator
-tests/             a unit test per checker
-.github/           CI that runs every checker on pull request
-ARCHIVE.md         append-only log with a generated index
-init.sh            validate and list slots
+my-harness/           <- AGENTS.md, rules/, scripts/, CI
+└── repos/<product>   <- git submodule; product code only, no AI artifacts
 ```
+
+Why: the product repo is what everyone else sees, and it should see only
+the product. Agent instructions, skills, and MCP config belong in the
+harness — product-side hooks would themselves be the banned artifacts.
+`scripts/check-product.py` scans each declared product
+(`product.paths` in harness.json) and fails on any AI artifact:
+`CLAUDE.md`, `AGENTS.md`, `.claude/`, and their kind — including
+uncommitted ones. The one declared exception is `.gitnexus/`, a local
+gitignored index. The full policy: `rules/product-clean.md`; the topology
+steps: `runbooks/adoption.md`.
+
+When the product moves, commit the updated submodule pointer in the
+harness repo: that commit is the snapshot — rules and product version
+together. CI checks out recursively, and `init.sh` fails loudly on
+uninitialized submodules with the exact remedy.
+
+## Troubleshooting
+
+- **init.sh: "FILL marker not removed"** — a slot in the core was never
+  claimed. Fill it (section 5 of `AGENTS.md`) and delete the marker, or
+  the build stays red. With `fill.placeholders` enabled, leftover
+  `<PROJECT-NAME>`-style tokens are flagged the same way.
+- **"core file not found"** — harness.json's `core` points somewhere that
+  does not exist. Relative values resolve against `--root` (default: the
+  repo root), never the calling directory.
+- **"declared product not found" / "empty directory (uninitialized
+  submodule?)"** — a declared product is missing or was never checked
+  out: `git submodule update --init --recursive`.
+- **"product artifact: repos/x/CLAUDE.md"** — an AI artifact leaked into
+  a product. Delete it; if the project genuinely needs the path, declare
+  it in `product.allow` — exceptions are written down, not silent.
+- **CI red, local green** — usually config drift: a checker reads a
+  harness.json that CI sees but you edited locally, or the CI checkout
+  lacks `submodules: recursive` and the product scan saw nothing.
+- **"N checkers, all tested" failing** — you added a `check*.py` without
+  `tests/test_<name>.py`. Write the contract first.
+- **Dangling pointer / orphan doc** — either the referenced file moved
+  (update `AGENTS.md`; `scripts/check-pointers.py` verifies every
+  backtick-quoted path resolves) or a doc stopped being referenced (link
+  it from the core, or archive it).
+- **AGENTS.md over budget** — the core grew. Move detail into `rules/` or
+  `HARNESS.md` and leave a pointer; that is what the budget is for.
+
+## Design principles
+
+- **Rules and pointers, not knowledge.** The core is working memory. If a
+  fact has a source of truth elsewhere, the core points at it.
+- **Enforcement is a ladder, not a switch.** Rule, script, test, CI —
+  each rung makes the one below it stick.
+- **Proof over appearance.** Done is a command that exits 0, declared
+  before the work starts.
+- **Earned machinery.** Every checker traces back to a real correction.
+  Speculative checkers are maintenance debt wearing a badge.
+- **What does not belong here:** project domain facts (they live in the
+  project's own `AGENTS.md` section 5), and a rule for every possible
+  concern — over-generalizing recreates the monolith the harness exists
+  to prevent.
