@@ -64,15 +64,17 @@ git. GitHub Actions is optional; the same commands run locally.
    initialized, then runs every checker via `scripts/check-all.py`. Exit
    code 0 with "all checkers pass" means the layout is sound.
 
-3. **Fill your project's facts.** `templates/project-facts.md` is the slot
-   template: copy it into section 5 of `AGENTS.md` and replace it with
-   your project's sources of truth, layout, build and release commands,
-   and definition of done. Then delete the `FILL` markers —
-   `scripts/check-fill.py` fails the build while any remain.
+3. **Fill your project's facts.** Section 5 of `AGENTS.md` ships with
+   the harness's own map as a worked example — replace it with your
+   project's facts, following the shape of `templates/project-facts.md`:
+   sources of truth, layout, build and test commands, and the definition
+   of done. Delete any `FILL` markers — `scripts/check-fill.py` fails
+   the build while any remain.
 
 4. **Declare project-specific facts (optional).** If the defaults don't
    fit — a relocated core, a bigger line budget, product repos under
-   `repos/` — copy `templates/harness.json` to the repo root and adjust.
+   `repos/` (build or clone the product first — see "Products" below) —
+   copy `templates/harness.json` to the repo root and adjust.
    Every key is optional; absent keys fall back to defaults. The full
    schema is the "Project configuration" table in `HARNESS.md`.
 
@@ -116,6 +118,23 @@ recommendations from practice:
   not have to guess.
 - **[Pi](https://pi.dev)** — a minimal agent harness; sufficient for the
   same job. Adapt it to the workflow, not the other way around.
+
+The harness is optimized for small and local models — **Qwen 4 35B
+(MoE)**, **Qwen 3.8 27B**, and their class. That is the design target,
+not an afterthought: a core small enough for any context window, a code
+graph that carries the structural knowledge a 27B model should not have
+to hold, and checkers that turn "looks done" into "exits 0". Models of
+this class already match far larger ones on agentic coding when the
+scaffolding is right — this harness is the scaffolding, and it was
+dogfooded in sessions driven by exactly these models. The docs are the
+prompt; the proof commands are the feedback loop.
+
+Your first agent session can then be this, almost verbatim:
+
+> Read `AGENTS.md`. Run `./init.sh` and the unit tests, and report what
+> is red. Then fill section 5 of `AGENTS.md` with this project's facts
+> (shape: `templates/project-facts.md`) and re-run the proof until it
+> is green. Do not push or publish anything.
 
 The tool matters less than the contract: the agent exits on proof, never
 on the appearance of completion (`rules/done.md`), and it names a one-way
@@ -225,6 +244,11 @@ harness repo: that commit is the snapshot — rules and product version
 together. CI checks out recursively, and `init.sh` fails loudly on
 uninitialized submodules with the exact remedy.
 
+The harness checkers watch the harness. A product's code quality is the
+product's own business: each product declares its proof (its test suite)
+in section 5, run inside the product repo — `check-all` proves the
+superproject, not the product's code.
+
 ## Troubleshooting
 
 - **init.sh: "FILL marker not removed"** — a slot in the core was never
@@ -237,6 +261,11 @@ uninitialized submodules with the exact remedy.
 - **"declared product not found" / "empty directory (uninitialized
   submodule?)"** — a declared product is missing or was never checked
   out: `git submodule update --init --recursive`.
+- **`git submodule add` fails: "transport 'file' not allowed"** — git
+  blocks the file transport for submodules by default (a security
+  default since git 2.38). Add a local-path product with
+  `git -c protocol.file.allow=always submodule add <path>
+  repos/<product>`, or point at a real remote URL instead.
 - **"product artifact: repos/x/CLAUDE.md"** — an AI artifact leaked into
   a product. Delete it; if the project genuinely needs the path, declare
   it in `product.allow` — exceptions are written down, not silent.

@@ -34,6 +34,9 @@ my-harness/           <- this scaffold: AGENTS.md, rules/, scripts/, CI
 ```
 
 1. `git submodule add <url> repos/<product>`, or clone under `repos/`.
+   A local-path product needs the file transport opt-in on git ≥ 2.38:
+   `git -c protocol.file.allow=always submodule add <path> repos/<product>`
+   (README, troubleshooting).
 2. Declare it in harness.json: `product.paths`. `scripts/check-product.py`
    then keeps the product free of agent artifacts
    (`rules/product-clean.md`); a `.gitnexus/` index inside it stays a
