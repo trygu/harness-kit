@@ -1,0 +1,19 @@
+// This project's facts for the checkers (schema: templates/harness.json).
+// Only the keys that differ from the defaults are listed; the rest fall
+// back. This repo dogfoods gitnexus, which leaves two footprints the
+// checkers must know about.
+{
+  "budget": {
+    // GitNexus owns the managed core block between these markers. The
+    // generator's prose is not the project's writing and does not count
+    // against the budget.
+    "exclude_blocks": [["<!-- gitnexus:start -->", "<!-- gitnexus:end -->"]]
+  },
+  "pointers": {
+    // Paths the core references that this repo does not own: .gitnexus/
+    // is the local index (gitignored), .claude/ the per-editor skills
+    // (regenerable, gitignored). A fresh clone has neither, and the
+    // pointer check must not fail on them.
+    "skip_prefixes": [".gitnexus/", ".claude/"]
+  }
+}

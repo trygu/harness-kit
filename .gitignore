@@ -4,3 +4,5 @@ out/
 .venv/
 .DS_Store
 .gitnexus/
+.claude/
+CLAUDE.md
