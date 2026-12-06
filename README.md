@@ -44,57 +44,87 @@ By construction, a project using this harness has:
   on that proof, never on the appearance of completion
   (`rules/done.md`).
 
-## Quickstart
+## Getting started
 
-Requirements: Python 3.12+ (standard library only — no pip installs) and
-git. GitHub Actions is optional; the same commands run locally.
+What you need: git, Python 3.12+ (standard library only — no pip
+installs), and a coding agent — [opencode](https://opencode.ai) or
+[Pi](https://pi.dev), or anything that reads markdown and runs shell
+commands. About 15 minutes. Your job is to create the repo and review
+what the agent reports; the agent runs the commands — "Who runs the
+scripts" below explains why.
 
-1. **Take the scaffold.** Use this repo as a template, or copy its files
-   into an existing project. The two files an agent reads first are
-   `AGENTS.md` and `HARNESS.md`.
+### 1. Create the repo
 
-2. **Validate the layout.**
+New project — the recommended shape keeps harness and products apart
+("Products" below):
 
-   ```
-   ./init.sh
-   ```
+```
+git clone --depth 1 https://github.com/trygu/agent-harness my-harness
+rm -rf my-harness/.git
+cd my-harness
+git init && git add -A
+git commit -m "feat: adopt the agent-harness scaffold"
+```
 
-   `init.sh` is the front door: it checks for leftover `FILL` markers in
-   the core (slots the project never claimed), verifies submodules are
-   initialized, then runs every checker via `scripts/check-all.py`. Exit
-   code 0 with "all checkers pass" means the layout is sound.
+(Or use GitHub's "Use this template" button instead of the clone.)
+Then add your first product as a submodule — an existing repo, or one
+you create:
 
-3. **Fill your project's facts.** Section 5 of `AGENTS.md` ships with
-   the harness's own map as a worked example — replace it with your
-   project's facts, following the shape of `templates/project-facts.md`:
-   sources of truth, layout, build and test commands, and the definition
-   of done. Delete any `FILL` markers — `scripts/check-fill.py` fails
-   the build while any remain.
+```
+git -c protocol.file.allow=always submodule add <product-url> repos/myproduct
+```
 
-4. **Declare project-specific facts (optional).** If the defaults don't
-   fit — a relocated core, a bigger line budget, product repos under
-   `repos/` (build or clone the product first — see "Products" below) —
-   copy `templates/harness.json` to the repo root and adjust.
-   Every key is optional; absent keys fall back to defaults. The full
-   schema is the "Project configuration" table in `HARNESS.md`.
+Existing project — copy the harness files into the repo root (the
+embedded shape: product and harness share one tree; "Products" explains
+the trade-off), and commit.
 
-5. **Wire code intelligence (recommended).** Index the repo with gitnexus
-   so agents consult a real code graph instead of guessing at structure:
-   `npm install -g gitnexus`, `gitnexus setup`, `gitnexus analyze`.
-   Details and the per-machine one-time setup: `runbooks/gitnexus.md`.
+### 2. Hand it to the agent
 
-6. **Hand it to an agent.** The proof is always the same three commands —
-   your coding agent runs them, you review the result (see "Who runs the
-   scripts" below):
+Open the agent in the repo and paste this — it is the whole handoff:
 
-   ```
-   python3 scripts/check-all.py          # every checker, one command
-   python3 -m unittest discover -s tests # every checker's contract
-   ./init.sh                             # layout + everything above
-   ```
+> Read `AGENTS.md`. Run `./init.sh` and the unit tests, and report what
+> is red. Then fill section 5 of `AGENTS.md` with this project's facts
+> (shape: `templates/project-facts.md`), declare the product in
+> `harness.json` if there is one, and re-run the proof until it is
+> green. Do not push or publish anything.
 
-   CI runs the first two on every pull request, checking out submodules
-   recursively.
+The agent should report back: what was red, what it changed, what is
+green now. The proof is always these three commands — the contract
+between you and the agent:
+
+```
+python3 scripts/check-all.py          # every checker, one command
+python3 -m unittest discover -s tests # every checker's contract
+./init.sh                             # layout + everything above
+```
+
+Green looks like this (excerpt):
+
+```
+pointers OK (30 references, skipped .gitnexus/, .claude/)
+8 checkers, all tested
+1 product repos clean
+all checkers pass
+```
+
+If the defaults don't fit — a relocated core, a bigger line budget —
+the agent declares that in `harness.json` (schema: `HARNESS.md`). CI
+(GitHub Actions, optional — any CI will do) runs the first two commands
+on every pull request, checking out submodules recursively.
+
+### 3. Wire code intelligence (recommended)
+
+Ask the agent: *"wire gitnexus per `runbooks/gitnexus.md`"* — it
+installs, indexes, and commits the managed block. One time per machine:
+`gitnexus setup` writes the editor MCP configs.
+
+### Adoption is done when
+
+- `./init.sh` exits 0 and prints `all checkers pass`
+- section 5 of `AGENTS.md` holds your project's facts — no template
+  tokens left
+- your product is declared and scanned: `1 product repos clean`
+- you have reviewed the agent's diff
 
 The step-by-step adoption runbook, including the superproject shape, is
 `runbooks/adoption.md`.
@@ -129,12 +159,7 @@ scaffolding is right — this harness is the scaffolding, and it was
 dogfooded in sessions driven by exactly these models. The docs are the
 prompt; the proof commands are the feedback loop.
 
-Your first agent session can then be this, almost verbatim:
-
-> Read `AGENTS.md`. Run `./init.sh` and the unit tests, and report what
-> is red. Then fill section 5 of `AGENTS.md` with this project's facts
-> (shape: `templates/project-facts.md`) and re-run the proof until it
-> is green. Do not push or publish anything.
+The paste-ready first-session prompt is in "Getting started", step 2.
 
 The tool matters less than the contract: the agent exits on proof, never
 on the appearance of completion (`rules/done.md`), and it names a one-way
