@@ -57,15 +57,21 @@ def main(argv=None):
     blocks = (tuple(map(tuple, args.exclude_block)) if args.exclude_block
               else tuple(tuple(pair) for pair in cfg.get("exclude_blocks", [])))
     try:
-        n = count_lines(core, blocks)
+        total = count_lines(core, ())
+        written = count_lines(core, blocks) if blocks else total
     except FileNotFoundError:
         print(f"core file not found: {core}", file=sys.stderr)
         return 1
-    if n > budget:
-        print(f"core file is {n} lines, over the budget of {budget}",
+    if written > budget:
+        print(f"core file is {written} lines, over the budget of {budget}",
               file=sys.stderr)
         return 1
-    print(f"core file {n} lines, budget {budget}")
+    excluded = total - written
+    if excluded:
+        print(f"core file {written} lines written (+ {excluded} in excluded "
+              f"generated blocks, {total} loaded), budget {budget}")
+    else:
+        print(f"core file {written} lines, budget {budget}")
     return 0
 
 
