@@ -69,6 +69,19 @@ class OrphanTests(unittest.TestCase):
             self.assertEqual(
                 check_orphans.find_orphans(tmp, exempt=("a.md", "b.md")), [])
 
+    def test_mutual_references_are_still_orphans(self):
+        # Reachability, not referrer count: two abandoned docs that cite
+        # each other are each "referenced", but the core never reaches
+        # them, so both are orphans.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "rules").mkdir()
+            (root / "rules" / "a.md").write_text("See `rules/b.md`.\n")
+            (root / "rules" / "b.md").write_text("See `rules/a.md`.\n")
+            (root / "AGENTS.md").write_text("Nothing referenced.\n")
+            self.assertEqual(sorted(check_orphans.find_orphans(tmp)),
+                             ["rules/a.md", "rules/b.md"])
+
 
 if __name__ == "__main__":
     unittest.main()

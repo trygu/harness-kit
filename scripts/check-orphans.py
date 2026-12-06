@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Live docs with zero referrers are stale.
+"""Live docs unreachable from the entry points are stale.
 
-Every markdown file matched by the scan globs must be referenced by at least
-one other file in the repo. Entry-point docs (AGENTS.md, HARNESS.md,
-README.md, ARCHIVE.md) are exempt.
+Every markdown file matched by the scan globs must be reachable from the
+entry-point docs (AGENTS.md, HARNESS.md, README.md, ARCHIVE.md), directly
+or through other docs. A referrer count is not enough: two abandoned docs
+that cite each other each look "referenced" while the core never reaches
+them. Reachability from the core catches that.
 
 The scan scope is a project fact: harness.json (orphans.scan) lists the
 globs of live docs. "docs/*.md" keeps the check on top-level files while
 subdirectories stay records; "rules/**/*.md" scans a directory recursively.
 """
 import argparse
+from collections import deque
 import sys
 from pathlib import Path
 
@@ -23,37 +26,59 @@ DEFAULT_SCAN = ("rules/**/*.md", "runbooks/**/*.md", "docs/**/*.md")
 DEFAULT_EXEMPT = ("AGENTS.md", "HARNESS.md", "README.md", "ARCHIVE.md")
 
 
-def referrer_count(doc, root):
-    """How many other markdown files mention this doc by name or relative path."""
-    name = doc.name
-    rel = doc.relative_to(root).as_posix()
-    count = 0
-    for other in Path(root).rglob("*.md"):
-        if other == doc or ".git" in other.parts:
+def _md_texts(root):
+    """Every .md file under root, mapped to its text (empty on read error)."""
+    texts = {}
+    for path in Path(root).rglob("*.md"):
+        if ".git" in path.parts:
             continue
         try:
-            text = other.read_text(encoding="utf-8")
+            texts[path] = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
-            continue
-        if name in text or rel in text:
-            count += 1
-    return count
+            texts[path] = ""
+    return texts
 
 
 def find_orphans(root, scan=DEFAULT_SCAN, exempt=DEFAULT_EXEMPT):
-    """Live docs matched by the scan globs with no referrers, as relative paths."""
+    """Live docs not reachable from the entry points, as relative paths.
+
+    Reachability, not referrer count: a doc is live only if the entry
+    points lead to it, directly or through other docs. Breadth-first from
+    the entry-point docs that exist; anything the scan matched but never
+    reached is an orphan. Two abandoned docs that cite each other each
+    have a "referrer" yet are still orphans — the core never reaches them.
+    """
     root = Path(root)
-    orphans, seen = [], set()
+    texts = _md_texts(root)
+    all_md = list(texts)
+    rel = {path: path.relative_to(root).as_posix() for path in all_md}
+
+    def mentions(src, dst):
+        text = texts[src]
+        return dst.name in text or rel[dst] in text
+
+    # Candidate docs: the scan globs, minus the entry-point names.
+    scanned, seen = [], set()
     for pattern in scan:
         for doc in sorted(root.glob(pattern)):
             if not doc.is_file() or doc in seen:
                 continue
             seen.add(doc)
-            if doc.name in exempt:
-                continue
-            if referrer_count(doc, root) == 0:
-                orphans.append(doc.relative_to(root).as_posix())
-    return orphans
+            if doc.name not in exempt:
+                scanned.append(doc)
+
+    # Breadth-first from the entry-point docs that exist.
+    roots = [path for path in all_md if path.name in exempt]
+    reached = set(roots)
+    queue = deque(roots)
+    while queue:
+        current = queue.popleft()
+        for target in all_md:
+            if target not in reached and mentions(current, target):
+                reached.add(target)
+                queue.append(target)
+    return [doc.relative_to(root).as_posix() for doc in scanned
+            if doc not in reached]
 
 
 def main(argv=None):
