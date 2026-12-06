@@ -10,7 +10,11 @@
    done. Delete the markers.
 4. Wire code intelligence: `npm install -g gitnexus`, `gitnexus setup`, then
    index the repo — `runbooks/gitnexus.md`.
-5. Keep `scripts/check-all.py` green. CI runs it on every pull request.
+5. Drive it with a coding agent: the agent runs `scripts/check-all.py` as
+   its proof of done — not you at a terminal. opencode is recommended,
+   Pi (pi.dev) suffices; any agent that reads `AGENTS.md` and runs shell
+   commands will do (`README.md`, "Who runs the scripts"). CI runs the
+   checkers on every pull request.
 6. As work finishes, archive it per `rules/lifecycle.md` and let the orphan and
    pointer checkers keep the tree honest.
 

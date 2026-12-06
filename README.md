@@ -81,7 +81,9 @@ git. GitHub Actions is optional; the same commands run locally.
    `npm install -g gitnexus`, `gitnexus setup`, `gitnexus analyze`.
    Details and the per-machine one-time setup: `runbooks/gitnexus.md`.
 
-6. **Keep it green.** The proof is always the same three commands:
+6. **Hand it to an agent.** The proof is always the same three commands —
+   your coding agent runs them, you review the result (see "Who runs the
+   scripts" below):
 
    ```
    python3 scripts/check-all.py          # every checker, one command
@@ -94,6 +96,30 @@ git. GitHub Actions is optional; the same commands run locally.
 
 The step-by-step adoption runbook, including the superproject shape, is
 `runbooks/adoption.md`.
+
+## Who runs the scripts
+
+In day-to-day work, not you. The harness is built to be driven by a
+coding agent: the agent reads `AGENTS.md`, does the work, and runs the
+declared proof — `scripts/check-all.py` and the unit tests — as its exit
+condition. Green is done; red keeps the loop alive. You review what the
+agent reports and what CI says. The three commands above are the contract
+between you and the agent, not homework for either of you.
+
+Any agent that reads markdown and runs shell commands can drive it — the
+scripts are plain stdlib Python, no framework, nothing to install. Two
+recommendations from practice:
+
+- **[opencode](https://opencode.ai)** — the recommended driver. It reads
+  `AGENTS.md` natively, and small local models work well behind the
+  gitnexus MCP: the graph carries the structural knowledge the model does
+  not have to guess.
+- **[Pi](https://pi.dev)** — a minimal agent harness; sufficient for the
+  same job. Adapt it to the workflow, not the other way around.
+
+The tool matters less than the contract: the agent exits on proof, never
+on the appearance of completion (`rules/done.md`), and it names a one-way
+door before walking through it (`rules/one-way-doors.md`).
 
 ## Tour of the repo
 
