@@ -25,6 +25,7 @@ A project using this harness has, by construction:
 | `scripts/check-tdd.py` | every checker ships with a test |
 | `scripts/check-product.py` | product repos stay free of agent artifacts |
 | `scripts/check-commits.py` | every commit subject is a conventional commit |
+| `scripts/check-roles.py` | agent role launchers route to their canonical skills |
 | `scripts/archive-index.py` | the archive index matches its sections |
 | `scripts/check-all.py` | all of the above, in one command |
 
@@ -52,6 +53,7 @@ key falls back to the built-in default, and CLI flags override the file.
 | product | forbidden | built-in | deny-list of agent-artifact names; replaces the default |
 | product | allow | [] | deny-list matches tolerated here; a directory entry tolerates its subtree |
 | product | skip_dirs | built-in | dirs the scan never descends into, incl. .gitnexus |
+| roles | (the list) | [] | one {name, agent, skill} record per agent role; empty skips the check |
 
 A real configuration, from a project whose core carries a generated indexer
 block, whose live docs are top-level files, and whose runbooks live in docs/:

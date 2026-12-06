@@ -52,8 +52,9 @@ and the project's own docs. Pointers must resolve
 - `scripts/check-pointers.py`, `scripts/check-orphans.py`,
   `scripts/check-budget.py`, `scripts/check-fill.py`,
   `scripts/check-status.py`, `scripts/check-tdd.py`,
-  `scripts/check-product.py`, `scripts/check-commits.py`,
-  `scripts/archive-index.py`, driven together by `scripts/check-all.py`.
+  `scripts/check-product.py`, `scripts/check-roles.py`,
+  `scripts/check-commits.py`, `scripts/archive-index.py`, driven
+  together by `scripts/check-all.py`.
 - Project facts for the checkers: harness.json at the repo root; schema and
   defaults in `HARNESS.md`.
 

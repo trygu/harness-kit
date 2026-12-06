@@ -165,6 +165,10 @@ The tool matters less than the contract: the agent exits on proof, never
 on the appearance of completion (`rules/done.md`), and it names a one-way
 door before walking through it (`rules/one-way-doors.md`).
 
+For larger work, bound the agents themselves by domain: one launcher per
+role, a canonical skill owning the detail, permissions denying what the
+role must never touch, builder apart from grader (`rules/agent-roles.md`).
+
 ## Tour of the repo
 
 ```

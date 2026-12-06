@@ -9,15 +9,24 @@ is how the harness gets enforced: every role's scope is narrow enough
 that its checks and proofs actually run.
 
 - Some roles wander by design — the architect designs, decides, and
-  points at sources of truth. The architect does not code: coding is a
-  domain of its own, with a role of its own.
-- A language app has a Linguist who owns wording, grammar, and
-  localization decisions, and test experts who own the test suite.
-  Name each role by what it owns, what it must not touch, and the
-  command that proves it done. A role you cannot bound is two roles.
-- The builder is not the grader. Tests specify, code answers
-  (`rules/tdd.md`); proof, not appearance, closes work
-  (`rules/done.md`). Role separation makes that structural instead of
-  aspirational.
+  points at sources of truth — but the architect does not code: coding
+  is a domain of its own. A language app has a Linguist who owns
+  wording and grammar; test experts own the suite. Name each role by
+  what it owns, what it must not touch, and the command that proves it
+  done. A role you cannot bound is two roles.
+- The wiring is checkable, so it is checked: roles are declared in
+  harness.json (name, agent launcher, canonical skill), and
+  `scripts/check-roles.py` fails a missing launcher, an undescribed
+  skill, or a launcher that does not route to its exact skill. The
+  launcher skeleton is `templates/agent-role.md`.
+- Bound the role mechanically where the tool allows it: deny the
+  actions it must never take. An auditor denies edit, shell and
+  subagent outright; an architect allows only its own record and
+  read-only git. Domain detail lives in the canonical skill, never in
+  the launcher.
+- Reviews are receipts — revision, observations, findings, unchecked
+  areas. A name is not an acceptance verdict, and a passing command is
+  not approval. Use the relevant reviewer; no ceremony for small
+  changes.
 - Role definitions and their artifacts live in the harness
   superproject, never in the product (`rules/product-clean.md`).

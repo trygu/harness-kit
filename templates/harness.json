@@ -31,5 +31,13 @@
     // deny-list), allow (written-down exceptions), skip_dirs (never
     // descend). Defaults are documented in scripts/check-product.py.
     "paths": []
-  }
+  },
+  "roles": [
+    // Agent role wiring (rules/agent-roles.md): one record per role,
+    // e.g. {"name": "Architect", "agent": ".opencode/agents/architect.md",
+    // "skill": ".opencode/skills/architect/SKILL.md"}. check-roles
+    // verifies each launcher exists and routes to its canonical skill.
+    // Empty or absent: the role check skips. Launcher skeleton:
+    // templates/agent-role.md.
+  ]
 }
