@@ -1,0 +1,64 @@
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
+spec = importlib.util.spec_from_file_location(
+    "check_fill", SCRIPTS / "check-fill.py")
+check_fill = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check_fill)
+
+
+class FillTests(unittest.TestCase):
+    def write(self, content):
+        f = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
+        f.write(content)
+        f.close()
+        return f.name
+
+    def test_clean_core_passes(self):
+        self.assertEqual(check_fill.main(["--core", self.write("# Core\n")]), 0)
+
+    def test_marker_fails(self):
+        path = self.write("a\n<!-- FILL: declare your facts.\nmore -->\nb\n")
+        self.assertEqual(check_fill.main(["--core", path]), 1)
+
+    def test_fill_markers_reports_line_of_comment_start(self):
+        content = "a\n<!-- FILL: x\ncontinued -->\nc\n"
+        self.assertEqual(check_fill.fill_markers(content), [2])
+
+    def test_prose_mention_ignored(self):
+        path = self.write("Delete the `FILL` markers, but never write one.\n")
+        self.assertEqual(check_fill.main(["--core", path]), 0)
+
+    def test_comment_without_fill_ignored(self):
+        path = self.write("<!-- a generated block, not a slot -->\n")
+        self.assertEqual(check_fill.main(["--core", path]), 0)
+
+    def test_config_drives_core(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core = Path(tmp) / "core.md"
+            core.write_text("<!-- FILL: x -->\n")
+            cfg = Path(tmp) / "harness.json"
+            cfg.write_text(json.dumps({"fill": {"core": str(core)}}))
+            self.assertEqual(check_fill.main(["--config", str(cfg)]), 1)
+
+    def test_cli_overrides_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core = Path(tmp) / "core.md"
+            core.write_text("<!-- FILL: x -->\n")
+            cfg = Path(tmp) / "harness.json"
+            cfg.write_text(json.dumps({"fill": {"core": str(core)}}))
+            clean = Path(tmp) / "clean.md"
+            clean.write_text("# Core\n")
+            self.assertEqual(
+                check_fill.main(["--config", str(cfg), "--core", str(clean)]), 0)
+
+    def test_missing_config_file_fails(self):
+        self.assertEqual(check_fill.main(["--config", "/nonexistent/harness.json"]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

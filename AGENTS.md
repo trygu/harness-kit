@@ -34,20 +34,20 @@ and the project's own docs. Pointers must resolve
 
 ## 5. Project map
 
-<!-- FILL: declare this project's sources of truth, layout, build and release.
-Paste the skeleton from `templates/project-facts.md` here, then delete this
-marker and the one in that file. -->
-
 - Harness meta: `HARNESS.md`, `README.md`.
 - Rules: `rules/context-budget.md`, `rules/single-source-of-truth.md`,
-  `rules/lifecycle.md`, `rules/enforcement.md`.
+  `rules/lifecycle.md`, `rules/enforcement.md`, `rules/tdd.md`,
+  `rules/done.md`.
 - Adoption runbook: `runbooks/adoption.md`.
 - Archive: `ARCHIVE.md`.
+- Done is proven by: `scripts/check-all.py` and the unit tests under
+  `tests/`.
 
 ## 6. Checks
 
 - `scripts/check-pointers.py`, `scripts/check-orphans.py`,
-  `scripts/check-budget.py`, `scripts/check-status.py`,
+  `scripts/check-budget.py`, `scripts/check-fill.py`,
+  `scripts/check-status.py`, `scripts/check-tdd.py`,
   `scripts/archive-index.py`, driven together by `scripts/check-all.py`.
 - Project facts for the checkers: harness.json at the repo root; schema and
   defaults in `HARNESS.md`.

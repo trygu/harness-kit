@@ -18,9 +18,11 @@ fi
 
 echo
 echo "== Slots to fill =="
-if grep -rn "FILL" AGENTS.md templates/ 2>/dev/null; then
+# Guidance only: scripts/check-fill.py (run above) is the enforcer, and it
+# scans the core, never templates/, whose markers are part of the scaffold.
+if grep -n "FILL" AGENTS.md 2>/dev/null; then
   echo
-  echo "Fill the FILL markers above, then re-run ./init.sh."
+  echo "Fill section 5 of AGENTS.md, delete the markers, re-run ./init.sh."
 else
   echo "No FILL markers left. The project map is filled in."
 fi

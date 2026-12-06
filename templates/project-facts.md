@@ -17,6 +17,10 @@ marker and the one in AGENTS.md. Replace the angle brackets with real values. --
 
 - <command>: <what it does>
 
+## Definition of done
+
+- Done is proven by: <command whose green ends the agent loop>
+
 ## Release
 
 - <flow>: <one line, pointer to the runbook or skill that owns it>

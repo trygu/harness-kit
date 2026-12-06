@@ -8,6 +8,9 @@
     "lines": 150,
     "exclude_blocks": []
   },
+  "fill": {
+    "core": "AGENTS.md"
+  },
   "pointers": {
     "core": "AGENTS.md",
     "match": "path",

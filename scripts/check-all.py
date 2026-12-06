@@ -14,9 +14,11 @@ HERE = Path(__file__).resolve().parent
 # (module file, args) for each checker, in run order.
 CHECKERS = [
     ("check-budget", []),
+    ("check-fill", []),
     ("check-pointers", []),
     ("check-orphans", []),
     ("check-status", []),
+    ("check-tdd", []),
     ("archive-index", ["--check"]),
 ]
 

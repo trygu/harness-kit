@@ -18,9 +18,11 @@ A project using this harness has, by construction:
 | Script | Enforces |
 | --- | --- |
 | `scripts/check-budget.py` | the core file stays under the line budget |
+| `scripts/check-fill.py` | slot markers are gone from the core once filled |
 | `scripts/check-pointers.py` | every path the core references resolves |
 | `scripts/check-orphans.py` | every live doc has at least one referrer |
 | `scripts/check-status.py` | runbooks carry a status line |
+| `scripts/check-tdd.py` | every checker ships with a test |
 | `scripts/archive-index.py` | the archive index matches its sections |
 | `scripts/check-all.py` | all of the above, in one command |
 
@@ -37,6 +39,7 @@ key falls back to the built-in default, and CLI flags override the file.
 | --- | --- | --- | --- |
 | budget | lines | 150 | line budget for the core file |
 | budget | exclude_blocks | [] | marker pairs whose generated blocks are not counted |
+| fill | core | AGENTS.md | file scanned for leftover slot markers |
 | pointers | match | path | path: tokens with a slash or extension; extension: extension-bearing tokens only |
 | pointers | skip_prefixes | [] | prefixes the repo does not own, e.g. external checkouts |
 | orphans | scan | rules, runbooks, docs, recursive | globs of live docs |
@@ -60,12 +63,15 @@ block, whose live docs are top-level files, and whose runbooks live in docs/:
 
 ## Extending it
 
-Add a checker only when a project earns it. The pattern is always the same:
+Add a checker only when a project earns it. One human correction earns one:
+the fix a person has to make becomes the specification for a deterministic
+check, not another prose rule. The pattern is always the same:
 
 1. A rule file in `rules/` stating the concern in one short paragraph.
-2. A script in `scripts/` with a pure function and a `main()` returning an exit
-   code, plus a `--check` mode where it can mutate.
-3. A unit test in `tests/` using a temporary fixture, not the live repo.
+2. A failing unit test in `tests/` using a temporary fixture, not the live
+   repo — the contract first, per `rules/tdd.md`.
+3. The script in `scripts/` that turns it green: a pure function and a
+   `main()` returning an exit code, plus a `--check` mode where it can mutate.
 4. A line in `AGENTS.md` section 6 pointing at it, and a step in
    `scripts/check-all.py`.
 

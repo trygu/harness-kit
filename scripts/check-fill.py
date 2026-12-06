@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Slot markers are deleted from the core once the slot is filled.
+
+The scaffold ships FILL markers (HTML comments) showing where a project
+declares its own facts. A marker left behind is a slot the project never
+claimed: init.sh guidance pointing at it becomes noise, and the core keeps
+scaffolding prose that is not the project's. Prose mentions of FILL are
+documentation, not slots, so only comment content counts.
+
+One project knob, declared in harness.json (fill section) or on the CLI:
+
+- core: the file scanned for leftover markers (default AGENTS.md).
+"""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import harness_config
+
+COMMENT_RE = re.compile(r"<!--(.*?)-->", re.DOTALL)
+
+
+def fill_markers(content):
+    """1-based line numbers of HTML comments containing the FILL token."""
+    lines = []
+    for m in COMMENT_RE.finditer(content):
+        if "FILL" in m.group(1):
+            lines.append(content.count("\n", 0, m.start()) + 1)
+    return lines
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", default=None, help="path to harness.json")
+    parser.add_argument("--core", default=None)
+    args = parser.parse_args(argv)
+    try:
+        cfg = harness_config.section(harness_config.load(args.config), "fill")
+    except FileNotFoundError as exc:
+        print(f"harness config not found: {exc}", file=sys.stderr)
+        return 1
+    core = args.core or cfg.get("core", str(ROOT / "AGENTS.md"))
+    content = Path(core).read_text(encoding="utf-8")
+    markers = fill_markers(content)
+    if markers:
+        name = Path(core).name
+        for line in markers:
+            print(f"{name}:{line}: FILL marker not removed", file=sys.stderr)
+        return 1
+    print(f"no FILL markers in {Path(core).name}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
