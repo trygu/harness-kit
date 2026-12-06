@@ -210,71 +210,88 @@ The interface between you and the agent is a paste-ready block: an
 imperative task, the proof it must exit on, and the guardrails it must
 not cross — above all, never pushing or publishing without your explicit
 yes (the agent names a one-way door before walking through it,
-`rules/one-way-doors.md`). The one-time adoption handoff is in Getting
-started, step 2; the reusable prompts are here. Adapt the
+`rules/one-way-doors.md`). Each block also carries the reasoning behind
+its key move, not just the command: a small model that understands why a
+rule exists applies it where you did not think to instruct, and the
+linked rule holds the detail. The one-time adoption handoff is in
+Getting started, step 2; the reusable prompts are here. Adapt the
 `<angle-bracket>` parts to your workflow, then paste.
 
 **Do a task**
 
 > Read `AGENTS.md`. Then do this: <the task>. Consult the code graph
-> before editing — impact first, never a text search as a substitute
-> (`rules/code-intelligence.md`). Write the failing test first for any
-> new checker. Run the declared proof in section 5 and the unit tests,
-> and iterate until they are green. Report what you changed and the
+> before editing — impact first, never a text search as a substitute: a
+> small model pays for every guessed relationship, so the graph is its
+> scaffolding, not a luxury (`rules/code-intelligence.md`). Write the
+> failing test first for any new checker — a test never seen failing
+> proves nothing (`rules/tdd.md`). Run the declared proof in section 5
+> and the unit tests until they are green; done means proven, not
+> finished-looking (`rules/done.md`). Report what you changed and the
 > proof output. Do not push or publish anything.
 
 **Review a change**
 
-> Review the current working diff against `AGENTS.md` and `rules/`.
-> Confirm the declared proof is green, no agent artifact leaked into a
-> product, every commit subject is conventional, and no one-way door was
-> walked without an explicit yes. Report findings as a short list. Do
-> not commit, merge, or push.
+> Review the current working diff against `AGENTS.md` and `rules/`. A
+> diff nobody ran is a hypothesis, so review checks that the proof is
+> real and the boundaries held, not that it looks finished: confirm the
+> declared proof is green, no agent artifact leaked into a product, every
+> commit subject is conventional, and no one-way door was walked without
+> an explicit yes. Report findings as a short list. Do not commit, merge,
+> or push.
 
 **Fix a red check**
 
 > Run `python3 scripts/check-all.py` and `python3 -m unittest discover
-> -s tests`. Fix what is red at the root cause — test-first if a checker
-> changed. Do not weaken a check to make it pass; if one cannot be made
-> green honestly, stop and escalate. Do not push.
+> -s tests`. Red keeps the loop alive, so fix what is red at the root
+> cause — test-first if a checker changed — rather than working around
+> it. Do not weaken a check to make it pass; when the proof will not go
+> green honestly, stop and escalate, never ship on optimism
+> (`rules/done.md`). Do not push.
 
 **Wire or refresh code intelligence**
 
 > Wire gitnexus per `runbooks/gitnexus.md`: install it, run `gitnexus
 > setup`, index this repo and every product, and commit the managed
 > block in `AGENTS.md`. Keep `.gitnexus/` gitignored and never commit
-> the index. Re-run when the index reports stale. Do not push.
+> the index — it is local state, and a stale index is a wrong answer.
+> Re-run when the index reports stale. Do not push.
 
 **Add a product**
 
 > Add <product-url> as a product: run `scripts/add-product.py
 > <product-url>`, declare it in `harness.json` (`product.paths`), fill
 > section 5 of `AGENTS.md` with its proof, and re-run the proof until it
-> is green. Do not push or publish.
+> is green. The product repo is what everyone else sees and should see
+> only the product, so keep its code pristine (`rules/product-clean.md`).
+> Do not push or publish.
 
 **Scope a change before editing**
 
 > Before touching code, map the blast radius with the code graph
 > (`rules/code-intelligence.md`): run `context` on the symbols involved,
-> then `impact` (upstream) on each. Report what calls them, the execution
-> flows they sit in, and any HIGH or CRITICAL risk. This is a read-only
-> pass — change nothing. Do not push or publish.
+> then `impact` (upstream) on each. The graph answers before the grep
+> guesses, so know what an edit would break before you make it. Report
+> what calls them, the execution flows they sit in, and any HIGH or
+> CRITICAL risk. This is a read-only pass — change nothing. Do not push
+> or publish.
 
 **Refactor a symbol safely**
 
 > Refactor `<the symbol>` per `rules/code-intelligence.md`: run `impact`
 > first to know the blast radius, then rename or extract through the
-> graph — never find-and-replace a symbol that has callers. After
-> editing, run `detect_changes` to bound the blast radius, then the
-> declared proof in section 5 and the unit tests until they are green.
-> Do not push or publish anything.
+> graph — never find-and-replace a symbol that has callers, because the
+> call graph, not the text, is the source of truth. After editing, run
+> `detect_changes` to bound the blast radius, then the declared proof in
+> section 5 and the unit tests until they are green. Do not push or
+> publish anything.
 
 **Archive finished work**
 
-> Read `rules/lifecycle.md`. Summarize this finished work into an
-> `ARCHIVE.md` entry (`## Title (YYYY-MM-DD)`, appended at the end),
-> delete the files that have left the live tree, and regenerate the index
-> with `scripts/archive-index.py` — never hand-edit it. Run
+> Read `rules/lifecycle.md`. Finished work leaves the live tree, so
+> summarize this work into an `ARCHIVE.md` entry (`## Title (YYYY-MM-DD)`,
+> appended at the end), delete the files that have left the tree, and
+> regenerate the index with `scripts/archive-index.py` — never hand-edit
+> it. A doc nothing references is stale by definition. Run
 > `python3 scripts/check-all.py` until it is green. Do not push.
 
 ## Tour of the repo
