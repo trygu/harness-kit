@@ -41,6 +41,7 @@ key falls back to the built-in default, and CLI flags override the file.
 | budget | lines | 150 | line budget for the core file |
 | budget | exclude_blocks | [] | marker pairs whose generated blocks are not counted |
 | fill | core | AGENTS.md | file scanned for leftover slot markers |
+| fill | placeholders | false | also flag ALL-CAPS angle-bracket tokens, e.g. `<PROJECT-NAME>`, as leftover slots |
 | pointers | match | path | path: tokens with a slash or extension; extension: extension-bearing tokens only |
 | pointers | skip_prefixes | [] | prefixes the repo does not own, e.g. external checkouts |
 | orphans | scan | rules, runbooks, docs, recursive | globs of live docs |

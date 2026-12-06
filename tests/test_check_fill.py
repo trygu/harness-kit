@@ -93,6 +93,38 @@ class FillTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("core file not found", err.getvalue())
 
+    def test_placeholders_off_by_default(self):
+        path = self.write("Use <PROJECT-NAME> as the placeholder.\n")
+        self.assertEqual(check_fill.main(["--core", path]), 0)
+
+    def test_placeholders_config_enables_detection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core = Path(tmp) / "core.md"
+            core.write_text("Configure <PROJECT-NAME> and <API-KEY>.\n")
+            cfg = Path(tmp) / "harness.json"
+            cfg.write_text(json.dumps({"fill": {"core": str(core),
+                                                "placeholders": True}}))
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                rc = check_fill.main(["--config", str(cfg)])
+            self.assertEqual(rc, 1)
+            self.assertIn("PROJECT-NAME", err.getvalue())
+            self.assertIn("API-KEY", err.getvalue())
+
+    def test_placeholders_cli_flag(self):
+        path = self.write("Set <YOUR-TOKEN> here.\n")
+        self.assertEqual(
+            check_fill.main(["--core", path, "--placeholders"]), 1)
+
+    def test_lowercase_angle_brackets_never_flagged(self):
+        path = self.write("Run `git checkout <branch>` for <your-name>.\n")
+        self.assertEqual(
+            check_fill.main(["--core", path, "--placeholders"]), 0)
+
+    def test_placeholder_tokens_reports_lines(self):
+        got = check_fill.placeholder_tokens("a\nuse <FOO-BAR> here\n")
+        self.assertEqual(got, [(2, "<FOO-BAR>")])
+
 
 if __name__ == "__main__":
     unittest.main()

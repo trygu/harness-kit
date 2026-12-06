@@ -9,7 +9,8 @@
     "exclude_blocks": []
   },
   "fill": {
-    "core": "AGENTS.md"
+    "core": "AGENTS.md",
+    "placeholders": false
   },
   "pointers": {
     "core": "AGENTS.md",
