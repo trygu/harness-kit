@@ -12,11 +12,14 @@ Knobs, declared in harness.json (product section) or on the CLI:
 
 - paths: product directories to scan (--product, repeatable, overrides).
   Absent or empty, the check skips: no product boundary, nothing to scan.
+  A declared path that is missing — or an empty directory, the shape of
+  an uninitialized submodule — fails.
 - forbidden: replaces the default deny-list of agent-artifact names; a
-  name bans files and directories alike.
-- allow: deny-list matches tolerated here — exceptions are written down.
+  name bans files and directories alike, matched exactly — case matters.
+- allow: deny-list matches tolerated here; a directory entry tolerates
+  its whole subtree. Exceptions are written down, not silent.
 - skip_dirs: directories never descended into (VCS, caches, build
-  output, .gitnexus).
+  output, .gitnexus). Symlinks are never followed.
 """
 import argparse
 import os
@@ -90,6 +93,9 @@ def main(argv=None):
     if not paths:
         print("no products declared; nothing to scan")
         return 0
+    if not isinstance(paths, list):
+        print("product.paths must be a list of directories", file=sys.stderr)
+        return 1
     forbidden = frozenset(cfg.get("forbidden", DEFAULT_FORBIDDEN))
     skip = frozenset(cfg.get("skip_dirs", DEFAULT_SKIP_DIRS))
     allow = tuple(Path(a) for a in cfg.get("allow", []))
@@ -98,8 +104,18 @@ def main(argv=None):
         product = Path(entry)
         if not product.is_absolute():
             product = root / product
+        if product == root or product == Path(product.anchor):
+            print(f"refusing to scan {entry}: resolves to a root, not a "
+                  "product subdirectory", file=sys.stderr)
+            rc = 1
+            continue
         if not product.is_dir():
             print(f"declared product not found: {entry}", file=sys.stderr)
+            rc = 1
+            continue
+        if not any(product.iterdir()):
+            print(f"declared product is an empty directory "
+                  f"(uninitialized submodule?): {entry}", file=sys.stderr)
             rc = 1
             continue
         for rel in scan(product, forbidden, skip, allow):

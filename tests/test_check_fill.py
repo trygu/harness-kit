@@ -45,6 +45,15 @@ class FillTests(unittest.TestCase):
         path = self.write("<!-- a generated block, not a slot -->\n")
         self.assertEqual(check_fill.main(["--core", path]), 0)
 
+    def test_filling_comment_passes(self):
+        path = self.write("<!-- FILLING: not a slot -->\n")
+        self.assertEqual(check_fill.main(["--core", path]), 0)
+
+    def test_word_boundary_matches_only_the_token(self):
+        self.assertEqual(check_fill.fill_markers("<!-- FILLING -->\n"), [])
+        self.assertEqual(check_fill.fill_markers("<!-- REFILL -->\n"), [])
+        self.assertEqual(check_fill.fill_markers("<!-- FILL: x -->\n"), [1])
+
     def test_config_drives_core(self):
         with tempfile.TemporaryDirectory() as tmp:
             core = Path(tmp) / "core.md"
@@ -63,6 +72,16 @@ class FillTests(unittest.TestCase):
             clean.write_text("# Core\n")
             self.assertEqual(
                 check_fill.main(["--config", str(cfg), "--core", str(clean)]), 0)
+
+    def test_relative_core_resolves_against_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs" / "core.md").write_text("# clean\n")
+            cfg = root / "harness.json"
+            cfg.write_text(json.dumps({"fill": {"core": "docs/core.md"}}))
+            self.assertEqual(
+                check_fill.main(["--config", str(cfg), "--root", str(root)]), 0)
 
     def test_missing_config_file_fails(self):
         self.assertEqual(check_fill.main(["--config", "/nonexistent/harness.json"]), 1)

@@ -39,13 +39,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default=None, help="path to harness.json")
     parser.add_argument("--core", default=None)
+    parser.add_argument("--root", default=None,
+                        help="repo root the core path resolves against")
     args = parser.parse_args(argv)
     try:
         cfg = harness_config.section(harness_config.load(args.config), "fill")
     except FileNotFoundError as exc:
         print(f"harness config not found: {exc}", file=sys.stderr)
         return 1
-    core = args.core or str(ROOT / cfg.get("core", "AGENTS.md"))
+    core = harness_config.resolve_core(args.root or ROOT, args.core, cfg)
     try:
         content = Path(core).read_text(encoding="utf-8")
     except FileNotFoundError:

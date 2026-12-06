@@ -36,3 +36,12 @@ def load(path=None):
 def section(config, name):
     """One checker's slice of the config, {} when undeclared."""
     return config.get(name) or {}
+
+
+def resolve_core(root, cli, cfg):
+    """The core file to check: the CLI value wins, then the config's core,
+    else AGENTS.md. A relative value resolves against root, never the CWD
+    — checkers must not depend on where they were invoked.
+    """
+    path = Path(cli or cfg.get("core") or "AGENTS.md")
+    return path if path.is_absolute() else Path(root) / path

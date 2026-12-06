@@ -66,6 +66,17 @@ class BudgetTests(unittest.TestCase):
                 check_budget.main(["--config", str(cfg), "--core", str(core),
                                    "--budget", "20"]), 0)
 
+    def test_relative_core_resolves_against_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs" / "core.md").write_text("\n".join(["l"] * 10))
+            cfg = root / "harness.json"
+            cfg.write_text('{"budget": {"core": "docs/core.md", "lines": 20}}')
+            self.assertEqual(
+                check_budget.main(["--config", str(cfg), "--root", str(root)]),
+                0)
+
     def test_missing_config_file_fails(self):
         self.assertEqual(
             check_budget.main(["--config", "/nonexistent/harness.json"]), 1)

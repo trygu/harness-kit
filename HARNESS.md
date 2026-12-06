@@ -48,7 +48,7 @@ key falls back to the built-in default, and CLI flags override the file.
 | status | runbooks | runbooks/ | runbook files or directories that must carry a status line |
 | product | paths | [] | product repos to scan; empty skips the check |
 | product | forbidden | built-in | deny-list of agent-artifact names; replaces the default |
-| product | allow | [] | deny-list matches tolerated here, as written-down exceptions |
+| product | allow | [] | deny-list matches tolerated here; a directory entry tolerates its subtree |
 | product | skip_dirs | built-in | dirs the scan never descends into, incl. .gitnexus |
 
 A real configuration, from a project whose core carries a generated indexer

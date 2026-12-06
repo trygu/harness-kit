@@ -38,6 +38,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default=None, help="path to harness.json")
     parser.add_argument("--core", default=None)
+    parser.add_argument("--root", default=None,
+                        help="repo root the core path resolves against")
     parser.add_argument("--budget", type=int, default=None)
     parser.add_argument("--exclude-block", nargs=2, action="append",
                         default=None, metavar=("START", "END"),
@@ -49,7 +51,7 @@ def main(argv=None):
     except FileNotFoundError as exc:
         print(f"harness config not found: {exc}", file=sys.stderr)
         return 1
-    core = args.core or str(ROOT / cfg.get("core", "AGENTS.md"))
+    core = harness_config.resolve_core(args.root or ROOT, args.core, cfg)
     budget = (args.budget if args.budget is not None
               else int(cfg.get("lines", DEFAULT_BUDGET)))
     blocks = (tuple(map(tuple, args.exclude_block)) if args.exclude_block

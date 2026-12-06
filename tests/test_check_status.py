@@ -12,16 +12,16 @@ spec.loader.exec_module(check_status)
 
 class StatusTests(unittest.TestCase):
     def test_status_present(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as f:
-            f.write("# Runbook\n\n**Status:** current.\n")
-            path = f.name
-        self.assertFalse(check_status.missing_status(path))
+        with tempfile.TemporaryDirectory() as tmp:
+            rb = Path(tmp) / "rb.md"
+            rb.write_text("# Runbook\n\n**Status:** current.\n")
+            self.assertFalse(check_status.missing_status(str(rb)))
 
     def test_status_missing(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as f:
-            f.write("# Runbook\n\nNo status here.\n")
-            path = f.name
-        self.assertTrue(check_status.missing_status(path))
+        with tempfile.TemporaryDirectory() as tmp:
+            rb = Path(tmp) / "rb.md"
+            rb.write_text("# Runbook\n\nNo status here.\n")
+            self.assertTrue(check_status.missing_status(str(rb)))
 
     def test_dir_entry_passes(self):
         with tempfile.TemporaryDirectory() as tmp:

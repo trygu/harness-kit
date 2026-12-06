@@ -29,14 +29,17 @@ gitnexus list               # everything indexed, machine-wide
 gitnexus status             # freshness of the current repo
 ```
 
-The MCP `context` resource reports staleness per repo; re-analyze when it
-warns — a stale index is a wrong answer. A harness shepherding several repos
-can link them into a group for cross-repo traces (`group_list`, `group_sync`).
+The MCP `All Indexed Repositories` resource — or `gitnexus status` — reports
+staleness per repo; re-analyze when it warns, because a stale index is a
+wrong answer. A harness shepherding several repos can link them into a group
+for cross-repo traces (`group_list`, `group_sync`).
 
 ## Artifacts stay local
 
 `analyze` writes `.gitnexus/` — index, caches, a pinned `run.cjs` runner.
-Local state, never committed. Gitignore it in every repo:
+Local state, never committed — and because the product scan skips
+`.gitnexus/` wholesale, nothing but the gitignore and review enforces it.
+In every repo:
 
 ```
 echo ".gitnexus/" >> .gitignore

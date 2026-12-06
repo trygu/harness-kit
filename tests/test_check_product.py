@@ -59,7 +59,9 @@ class ProductTests(unittest.TestCase):
 
     def test_tool_dir_reported_once_not_per_child(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root, prod = self.product(tmp, artifacts=[".claude/skills/x.md"])
+            # A banned name UNDER the banned dir: without the prune the
+            # child would be reported too, and the count goes to 2.
+            root, prod = self.product(tmp, artifacts=[".claude/skills/CLAUDE.md"])
             rc, err = self.run_checker(
                 ["--config", self.cfg(root, paths=[str(prod)])])
             self.assertEqual(rc, 1)
@@ -68,7 +70,9 @@ class ProductTests(unittest.TestCase):
     def test_gitnexus_index_is_the_exception(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, prod = self.product(
-                tmp, artifacts=[".gitnexus/run.cjs", ".gitnexus/meta.json"])
+                # .gitnexus is skipped wholesale: a banned name inside it
+                # must stay invisible, so the fixture plants one.
+                tmp, artifacts=[".gitnexus/run.cjs", ".gitnexus/AGENTS.md"])
             rc, err = self.run_checker(
                 ["--config", self.cfg(root, paths=[str(prod)])])
             self.assertEqual(rc, 0, err)
@@ -120,6 +124,34 @@ class ProductTests(unittest.TestCase):
                  "--product", str(prod)])
             self.assertEqual(rc, 1)
             self.assertIn("CLAUDE.md", err)
+
+    def test_string_paths_config_fails_loudly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = root / "harness.json"
+            cfg.write_text(json.dumps({"product": {"paths": "repos/demo"}}))
+            rc, err = self.run_checker(["--config", str(cfg)])
+            self.assertEqual(rc, 1)
+            self.assertIn("list", err)
+
+    def test_root_and_dot_entries_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rc, err = self.run_checker(
+                ["--config", self.cfg(root, paths=["/", "."]),
+                 "--root", str(root)])
+            self.assertEqual(rc, 1)
+            self.assertIn("subdirectory", err)
+
+    def test_empty_declared_product_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "repos" / "empty").mkdir(parents=True)
+            rc, err = self.run_checker(
+                ["--config", self.cfg(root, paths=["repos/empty"]),
+                 "--root", str(root)])
+            self.assertEqual(rc, 1)
+            self.assertIn("empty", err)
 
 
 if __name__ == "__main__":

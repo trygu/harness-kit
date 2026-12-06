@@ -60,6 +60,17 @@ class PointerTests(unittest.TestCase):
                 check_pointers.main(["--config", str(cfg),
                                      "--core", str(core), "--root", tmp]), 0)
 
+    def test_relative_core_resolves_against_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs" / "core.md").write_text("See `init.sh`.\n")
+            (root / "init.sh").write_text("x")
+            cfg = root / "harness.json"
+            cfg.write_text('{"pointers": {"core": "docs/core.md"}}')
+            self.assertEqual(
+                check_pointers.main(["--config", str(cfg), "--root", tmp]), 0)
+
     def test_missing_core_fails_with_clear_message(self):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
