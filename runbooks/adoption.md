@@ -2,7 +2,11 @@
 
 **Status:** current. How a project takes on the harness.
 
-1. Create the repo from this template, or copy the scaffold into an existing one.
+1. Create the repo from this template, or copy the scaffold into an
+   existing one. Set your git identity first (`git config user.name`,
+   `git config user.email`): the checkers guard subjects, nothing
+   guards authors, and a history stamped with a placeholder identity
+   is one you end up rewriting.
 2. Run `./init.sh`. It validates the layout, runs every checker, and flags any
    leftover `FILL` markers in the core.
 3. Fill section 5 of `AGENTS.md` from `templates/project-facts.md`: declare the

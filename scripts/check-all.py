@@ -20,6 +20,7 @@ CHECKERS = [
     ("check-status", []),
     ("check-tdd", []),
     ("check-product", []),
+    ("check-commits", []),
     ("archive-index", ["--check"]),
 ]
 
