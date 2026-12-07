@@ -1,17 +1,22 @@
 # harness-kit
 
-**harness-kit is a scaffold you populate for what you are building.** Add your
-product or product idea, domain knowledge, sources of truth, working process,
-acceptance criteria and proof commands. That content turns the kit into your
-project's **outer harness** around a coding agent.
+**harness-kit is a framework for standardizing how coding agents work across
+projects.** It provides a common structure for context, guidance, verification
+and human governance. You populate that structure with the knowledge, working
+steps and completion criteria needed for the project you are solving.
 
-The kit supplies reusable discipline: a small core, rules, generic checkers,
-and a convention that done means *proven*, not *looks done*. Your project
-supplies what done means and how to prove it. Its development loop takes shape
-when you connect those criteria and checks to the work the agent must do.
+The approach grew out of project harnesses built for both migrating roughly
+20-year-old code and creating brand-new Apple iOS apps. These projects need
+different domain knowledge, tools and evidence, while sharing the same working
+model: read the guides, work within declared boundaries, run the agreed proof,
+correct and rerun or escalate, and present evidence for human review.
 
-The populated harness persists across sessions and changes of agent runtime
-or model. Both are replaceable; neither is harness-kit itself.
+The kit packages that working model as an adaptable **outer harness**: a small
+core, rules, generic checkers, and a convention that done means *proven*, not
+*looks done*. Each project's content defines its concrete development loops
+and definition of done. That project harness persists across sessions and
+changes of agent runtime or model. Both are replaceable; neither is
+harness-kit itself.
 
 It is built for serious work with LLMs, especially small ones: a minimal,
 enforced context is what keeps a small model sharp instead of hedging.
@@ -24,12 +29,13 @@ This README explains how to use it. `HARNESS.md` is the reference manual —
 the verification contract, checker table and configuration reference. Start with
 `AGENTS.md`, the always-loaded core, then come back here.
 
-## Populate it for your project
+## Adapt the framework to your project
 
 The starting point can be an existing product or an idea you have not built
-yet. The kit deliberately does not choose its architecture, domain rules,
-workflow or definition of done for you. Populate those from what you intend
-to build and the evidence the project needs:
+yet. The framework standardizes how the work is organized and verified; each
+project supplies its architecture, domain rules, concrete workflow and
+definition of done. Populate those from what you intend to build and the
+evidence the project needs:
 
 | Area | The kit supplies | You populate for your project |
 | --- | --- | --- |
@@ -51,10 +57,16 @@ scope. Once populated, the agent uses your guides to do the work, runs your
 declared proof, corrects and reruns on failure, and reports passing evidence
 for review. That is the project's feedback loop; the runtime executes it.
 
-For the running example below, **planner**, the content includes what the CLI
-must do, where its behavior is specified, and its `pytest` proof. A different
-product needs different knowledge, working steps and evidence. You reuse the
-scaffold, not planner's definition of done.
+For a legacy migration, this content can include existing behavior,
+compatibility requirements, a migration plan and regression comparisons.
+For a new iOS app, it can include the product experience, platform and design
+decisions, build and test commands, UI validation and release criteria. The
+framework standardizes the working discipline; the content makes that
+discipline useful for the particular project.
+
+The running example below, **planner**, keeps adoption concrete: what the CLI
+must do, where its behavior is specified, and its `pytest` proof. It is one
+application of the framework, not a workflow every product must copy.
 
 ## How a populated harness works
 
@@ -267,7 +279,7 @@ The three commands above are the contract between you and the agent, not
 homework for either of you.
 
 Any agent that reads markdown and runs shell commands can drive it — the
-scripts are plain stdlib Python, no framework, nothing to install. Two
+scripts use only Python's standard library. Two
 recommendations from practice:
 
 - **[opencode](https://opencode.ai)** — the recommended driver. It reads
@@ -434,10 +446,9 @@ ARCHIVE.md         append-only log of finished work
 init.sh            check submodules and run check-all; no unit tests
 ```
 
-A few things are deliberately absent: no package manager, no runtime
-dependencies, no framework. Every checker is a standalone script with a
-`main()` that returns an exit code, so any CI system, git hook, or human
-can run it.
+The checkers need no package manager or third-party runtime dependencies.
+Each is a standalone script with a `main()` that returns an exit code, so
+any CI system, git hook, or human can run it.
 
 ## Day to day: how an agent works under this harness
 
