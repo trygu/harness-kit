@@ -77,101 +77,85 @@ By construction, a project using this harness has:
 What you need: git, Python 3.12+ (standard library only — no pip
 installs), and a coding agent — [opencode](https://opencode.ai) or
 [Pi](https://pi.dev), or anything that reads markdown and runs shell
-commands. About 15 minutes. Set your git identity first
-(`git config user.name`, `git config user.email`) — the runbook's step 1
-explains why. Your job is to create the repo, tell the agent what you
-are making, and review what it reports; the agent runs the commands —
-"Who runs the scripts" below explains why.
+commands. About 15 minutes. Set your git identity first —
+`runbooks/adoption.md` step 1 explains why.
 
 **The first thing you owe the agent is what you are making.** The name,
 what it is, the stack, how you know it works — one or two sentences in
-the first prompt. That declaration is what the agent writes into section
-5 of `AGENTS.md` (the project's facts), what the product scan judges
-against, and what every later task is measured by. An agent you do not
-tell what it is building will guess; an agent told will hold itself to
-your sentence.
+the first prompt. The agent writes that declaration into section 5 of
+`AGENTS.md` (the project's facts), and every later task is measured by
+it. An agent you do not tell what it is building will guess; an agent
+told will hold itself to your sentence.
 
-Both paths below use one running example, so you can see exactly where
-your own words go: **planner**, a small command-line tool, written in
-Python, that keeps one week's plan in a plain-text file.
+Everything after that is the agent's job — it wires the harness, runs
+the proof, and reports back; you review. "Who runs the scripts" below
+explains why the terminal stays mostly closed.
+
+Both paths use one running example, so you can see exactly where your
+own words go: **planner**, a small command-line tool, written in Python,
+that keeps one week's plan in a plain-text file.
 
 ### Path A — the project already exists
 
 planner lives at `https://github.com/you/planner` and works today.
 
-1. Create the harness repo and attach the product as a submodule:
+1. Get the scaffold into a repo of its own:
 
    ```
    git clone --depth 1 https://github.com/trygu/harness-kit my-harness
    rm -rf my-harness/.git
-   cd my-harness
-   git init && git add -A
-   git commit -m "feat: adopt the harness-kit scaffold"
-   scripts/add-product.py https://github.com/you/planner
    ```
 
-   (Or use GitHub's "Use this template" button instead of the clone.)
-   The product lands at `repos/planner`; the helper opts into the file
-   transport git ≥ 2.38 blocks by default (for local paths only) and
-   derives the name from the URL. This is the recommended shape —
-   harness and product apart, the product repo clean of agent tooling
-   ("Products" below explains why). If you would rather keep one repo,
-   copy the harness files into the product's root instead (the embedded
-   shape); the trade-off is one paragraph in "Products".
+   (GitHub's "Use this template" button does the same with no shell at
+   all. Prefer one repo? Copy the harness files into your project's root
+   instead — "Products" gives the trade-off.)
 
-2. Open the agent in the harness repo and paste this — the whole
-   handoff, with your own declaration in place of planner's:
+2. Open the agent in that repo and paste — your declaration in place of
+   planner's:
 
    > Read `AGENTS.md`. This project is **planner**: a small command-line
    > tool, written in Python, that keeps one week's plan in a plain-text
-   > file. Its repo is the submodule at `repos/planner`; its tests are
-   > `pytest`. Run `./init.sh` and the unit tests, and report what is
-   > red. Then fill section 5 of `AGENTS.md` with these facts (shape:
+   > file; its tests are `pytest`. My working repo is
+   > `https://github.com/you/planner`. Initialize git in this repo and
+   > commit the scaffold; attach my repo as a product
+   > (`scripts/add-product.py`) so it lands at `repos/planner`, keeping
+   > its code pristine ("Products" below explains why). Then fill
+   > section 5 of `AGENTS.md` with these facts (shape:
    > `templates/project-facts.md` — it starts with what the project is),
-   > declare the product in `harness.json` (`product.paths`:
-   > `repos/planner`), and re-run the proof until it is green. Do not
-   > push or publish anything.
+   > declare the product in `harness.json` (`product.paths`), and run
+   > `./init.sh` and the unit tests until the proof is green. Commit the
+   > result. Do not push or publish anything.
+
+3. Review the diff. Adoption is done when the checklist below is green.
 
 ### Path B — the project does not exist yet
 
-planner is an idea; you are starting it from zero. Same shape, with one
-difference: the product repo is created first, because a submodule must
-point at a real commit.
+planner is an idea; you are starting it from zero.
 
-1. Create the harness repo exactly as in Path A step 1, minus the
-   add-product line.
+1. Clone the scaffold exactly as in Path A step 1.
 
-2. Create the product repo, give it its first commit, and attach it:
-
-   ```
-   cd ..                                   # next to the harness repo
-   mkdir planner && cd planner
-   git init && echo "# planner" > README.md
-   git add -A && git commit -m "chore: initial scaffold"
-   cd my-harness                           # back into the harness repo
-   scripts/add-product.py ../planner       # a local path; a forge URL works the same
-   ```
-
-3. Open the agent in the harness repo and paste — the same declaration,
-   plus the instruction that the product is empty and gets scaffolded
-   first:
+2. Open the agent in that repo and paste:
 
    > Read `AGENTS.md`. This project is **planner**: a small command-line
    > tool, written in Python, that keeps one week's plan in a plain-text
-   > file. It does not exist yet — `repos/planner` holds one commit with
-   > a README. Scaffold it first: a Python package with a CLI entry
-   > point and a passing `pytest` suite. Then run `./init.sh` and the
-   > unit tests, and report what is red. Fill section 5 of `AGENTS.md`
-   > with these facts (shape: `templates/project-facts.md` — it starts
-   > with what the project is), declare the product in `harness.json`
-   > (`product.paths`: `repos/planner`), and re-run the proof until it
-   > is green. Do not push or publish anything.
+   > file. It does not exist yet — create its repo with a first commit,
+   > attach it as a product (`scripts/add-product.py`) so it lands at
+   > `repos/planner`, and scaffold a Python package with a CLI entry
+   > point and a passing `pytest` suite. Initialize git in this repo and
+   > commit the scaffold, then fill section 5 of `AGENTS.md` with these
+   > facts (shape: `templates/project-facts.md` — it starts with what
+   > the project is), declare the product in `harness.json`
+   > (`product.paths`), and run `./init.sh` and the unit tests until the
+   > proof is green. Commit the result. Do not push or publish anything.
+
+3. Review the diff — in both repos: the harness wiring and the first
+   product code.
 
 ### What both paths end with
 
 The agent should report back: what was red, what it changed, what is
 green now. The proof is always these three commands — the contract
-between you and the agent:
+between you and the agent, and what "done" means:
 
 ```
 python3 scripts/check-all.py          # every checker, one command
@@ -179,17 +163,10 @@ python3 -m unittest discover -s tests # every checker's contract
 ./init.sh                             # layout + everything above
 ```
 
-Green looks like this (excerpt):
-
-```
-pointers OK (29 references, skipped .gitnexus/, .claude/)
-all checkers pass
-```
-
 If the defaults don't fit — a relocated core, a bigger line budget —
 the agent declares that in `harness.json` (schema: `HARNESS.md`). CI
-(GitHub Actions, optional — any CI will do) runs the first two commands
-on every pull request, checking out submodules recursively.
+(GitHub Actions, optional — any CI will do) runs the proof on every
+pull request, checking out submodules recursively.
 
 Recommended next step — wire code intelligence: ask the agent to wire
 gitnexus; the paste-ready prompt is in "Paste-ready prompts" below. It

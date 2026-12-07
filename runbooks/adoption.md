@@ -2,6 +2,10 @@
 
 **Status:** current. How a project takes on the harness.
 
+Steps 2–4 can be delegated: the paste-ready handoff in `README.md`
+("Getting started") instructs the agent to run exactly these and report
+back. The steps below state what must happen either way.
+
 1. Create the repo from this template, or copy the scaffold into an
    existing one. Set your git identity first (`git config user.name`,
    `git config user.email`): the checkers guard subjects, nothing
