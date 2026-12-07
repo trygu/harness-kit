@@ -1,10 +1,17 @@
 # harness-kit
 
-A kit for the **outer harness** around coding agents: the instructions that
-steer work (**guides**), the deterministic checks that detect specific drift
-(**sensors**), and a definition of done that means *proven*, not *looks done*.
-This versioned layer persists across sessions and changes of agent runtime or
-model. Both are replaceable; neither is harness-kit itself.
+**harness-kit is a scaffold you populate for what you are building.** Add your
+product or product idea, domain knowledge, sources of truth, working process,
+acceptance criteria and proof commands. That content turns the kit into your
+project's **outer harness** around a coding agent.
+
+The kit supplies reusable discipline: a small core, rules, generic checkers,
+and a convention that done means *proven*, not *looks done*. Your project
+supplies what done means and how to prove it. Its development loop takes shape
+when you connect those criteria and checks to the work the agent must do.
+
+The populated harness persists across sessions and changes of agent runtime
+or model. Both are replaceable; neither is harness-kit itself.
 
 It is built for serious work with LLMs, especially small ones: a minimal,
 enforced context is what keeps a small model sharp instead of hedging.
@@ -17,15 +24,48 @@ This README explains how to use it. `HARNESS.md` is the reference manual —
 the verification contract, checker table and configuration reference. Start with
 `AGENTS.md`, the always-loaded core, then come back here.
 
-## How the harness works
+## Populate it for your project
+
+The starting point can be an existing product or an idea you have not built
+yet. The kit deliberately does not choose its architecture, domain rules,
+workflow or definition of done for you. Populate those from what you intend
+to build and the evidence the project needs:
+
+| Area | The kit supplies | You populate for your project |
+| --- | --- | --- |
+| Product | A project-facts template and a separate-product convention | What you are building, who it serves, its stack, repo and constraints |
+| Guides | A small core, reusable rules and pointers to detail | Domain knowledge, specifications, architecture decisions and canonical sources |
+| Working process | A proof-first correction and escalation convention | The work sequence, tools, responsibilities and any roles or runtime permissions needed |
+| Definition of done | A rule requiring explicit, repeatable proof | Product acceptance criteria and the build, test and validation commands that establish them |
+| Sensors | Generic harness checkers and their tests | The product's own suite, relevant quality gates and checks earned through real corrections |
+
+Put the project map and proof commands in `AGENTS.md` section 5, using
+`templates/project-facts.md`. Keep detailed knowledge in the documents that
+own it and point to them; populating the harness does not mean loading the
+whole library into the core. Declare product paths and checker scope in
+`harness.json`.
+
+**An unpopulated kit has no product-specific development loop or definition
+of done.** The kit's own checks cover harness hygiene within their configured
+scope. Once populated, the agent uses your guides to do the work, runs your
+declared proof, corrects and reruns on failure, and reports passing evidence
+for review. That is the project's feedback loop; the runtime executes it.
+
+For the running example below, **planner**, the content includes what the CLI
+must do, where its behavior is specified, and its `pytest` proof. A different
+product needs different knowledge, working steps and evidence. You reuse the
+scaffold, not planner's definition of done.
+
+## How a populated harness works
 
 ![Architecture: human governance directs an outer harness of guides and sensors around a replaceable agent runtime and model. Failed proof returns to the agent; passing evidence goes to human review. Product code and tests remain across a separate boundary.](docs/harness-architecture.svg)
 
-The diagram shows the recommended superproject shape ("Products" below).
-This kit ships the guides and harness sensors, not the runtime, model or
-product. The runtime drives the loop: red means fix and rerun, or escalate
-when blocked; green proves only the declared checks passed. It does not
-approve a release. `check-all.py` checks harness policy, including the product
+The diagram shows a populated harness in the recommended superproject shape
+("Products" below). The kit provides starting guides and generic harness
+sensors; you add the project's content and proof. Runtime, model and product
+are supplied separately. The runtime drives the loop: red means fix and
+rerun, or escalate when blocked; green proves only the declared checks passed.
+It does not approve a release. `check-all.py` checks harness policy, including the product
 artifact boundary; it does not run the product's tests. Product proof belongs
 in `AGENTS.md` section 5 and runs separately inside the product repo.
 
@@ -86,10 +126,9 @@ The kit provides:
 - **A lifecycle rule.** Finished work leaves the live tree: summarized into
   `ARCHIVE.md`, deleted, recoverable from git history. The agent performs
   this step; no automatic archival or archive-integrity checker is shipped.
-- **A written definition of done.** The project declares the commands
-  whose green means done, in `AGENTS.md` section 5. An agent loop exits
-  on that proof, never on the appearance of completion
-  (`rules/done.md`).
+- **A convention for defining done.** `rules/done.md` requires proof before
+  completion. You populate the actual product criteria and proof commands
+  in `AGENTS.md` section 5; the generic harness checks do not define them.
 
 ## Getting started
 
@@ -106,9 +145,11 @@ the first prompt. The agent writes that declaration into section 5 of
 it. An agent you do not tell what it is building will guess; an agent
 told will hold itself to your sentence.
 
-Everything after that is the agent's job — it wires the harness, runs
-the proof, and reports back; you review. "Who runs the scripts" below
-explains why the terminal stays mostly closed.
+The agent helps populate the harness from that brief and the product's
+existing sources. It records the workflow, guides and initial definition of
+done, wires the proof, and reports back for your review. Missing product
+decisions come back to you; the agent must not invent them. "Who runs the
+scripts" below explains why the terminal stays mostly closed.
 
 Both paths use one running example, so you can see exactly where your
 own words go: **planner**, a small command-line tool, written in Python,
@@ -139,10 +180,14 @@ planner lives at `https://github.com/you/planner` and works today.
    > (`scripts/add-product.py`) so it lands at `repos/planner`, keeping
    > its code pristine ("Products" below explains why). Then fill
    > section 5 of `AGENTS.md` with these facts (shape:
-   > `templates/project-facts.md` — it starts with what the project is),
-   > declare the product in `harness.json` (`product.paths`), and run
-   > `./init.sh` and the unit tests until the proof is green. Commit the
-   > result. Do not push or publish anything.
+   > `templates/project-facts.md` — it starts with what the project is).
+   > Populate the harness from the product's sources: point to its domain
+   > knowledge and specifications, record its working process, and declare
+   > its definition of done and proof commands. Surface missing product
+   > decisions for me to resolve. Declare the product in `harness.json`
+   > (`product.paths`), run `pytest` inside `repos/planner`, and run
+   > `./init.sh` and the harness unit tests until all declared proof is green.
+   > Commit the result. Do not push or publish anything.
 
 3. Review the diff. Adoption is done when the checklist below is green.
 
@@ -162,9 +207,13 @@ planner is an idea; you are starting it from zero.
    > point and a passing `pytest` suite. Initialize git in this repo and
    > commit the scaffold, then fill section 5 of `AGENTS.md` with these
    > facts (shape: `templates/project-facts.md` — it starts with what
-   > the project is), declare the product in `harness.json`
-   > (`product.paths`), and run `./init.sh` and the unit tests until the
-   > proof is green. Commit the result. Do not push or publish anything.
+   > the project is). Populate the harness with the initial product brief,
+   > sources of truth, working process, definition of done and proof commands;
+   > keep detail in referenced documents. Surface missing product decisions
+   > for me to resolve. Declare the product in `harness.json`
+   > (`product.paths`), run `pytest` inside `repos/planner`, and run
+   > `./init.sh` and the harness unit tests until all declared proof is green.
+   > Commit the result. Do not push or publish anything.
 
 3. Review the diff — in both repos: the harness wiring and the first
    product code.
@@ -196,16 +245,20 @@ installs, indexes, and commits the managed block. One time per machine:
 - `./init.sh` exits 0 and prints `all checkers pass`
 - section 5 of `AGENTS.md` holds your project's facts — starting with
   what the project is — and no template tokens are left
+- the harness points to the project's domain knowledge and specifications,
+  and states the working process the agent must follow
+- the product's definition of done and proof commands are declared, and
+  that product proof has been run successfully
 - your product is declared and scanned — the product checker exits 0
-- you have reviewed the agent's diff
+- you have reviewed the populated harness and the agent's diff
 
 The step-by-step adoption runbook, including the superproject shape, is
 `runbooks/adoption.md`.
 
 ## Who runs the scripts
 
-In day-to-day work, not you. The harness is built to be driven by a
-coding agent: the agent reads `AGENTS.md`, does the work, and runs the
+The agent runs them as part of the working process you have defined. It
+reads the populated `AGENTS.md`, does the work, and runs the
 declared proof — harness checks, unit tests and any product proof — as its
 exit condition. Green satisfies that proof; red keeps the loop alive or
 requires escalation. The kit supplies no scheduler or runtime stop hook to
