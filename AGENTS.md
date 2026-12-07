@@ -22,7 +22,8 @@ and the project's own docs. Pointers must resolve
 
 - Finished work leaves the live tree: summarize into `ARCHIVE.md`, delete the
   file, git history keeps the full text.
-- `ARCHIVE.md` is append-only with a generated index (`scripts/archive-index.py`).
+- `ARCHIVE.md` is append-only: entries are added at the end and never
+  rewritten; corrections go in a new entry.
 - A doc nothing references and no one maintains is stale by definition.
 - `rules/lifecycle.md`.
 
@@ -52,8 +53,7 @@ and the project's own docs. Pointers must resolve
 - `scripts/check-pointers.py`, `scripts/check-orphans.py`,
   `scripts/check-budget.py`, `scripts/check-fill.py`,
   `scripts/check-status.py`, `scripts/check-product.py`,
-  `scripts/check-roles.py`, `scripts/check-commits.py`,
-  `scripts/archive-index.py`, driven together by
+  `scripts/check-commits.py`, driven together by
   `scripts/check-all.py`.
 - Project facts for the checkers: harness.json at the repo root; schema and
   defaults in `HARNESS.md`.

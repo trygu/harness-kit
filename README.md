@@ -66,8 +66,7 @@ By construction, a project using this harness has:
   `tests/`, and a CI step (`.github/workflows/drift.yml` runs both on
   every pull request).
 - **A lifecycle.** Finished work leaves the live tree: summarized into
-  `ARCHIVE.md`, deleted, recoverable from git history
-  (`scripts/archive-index.py`).
+  `ARCHIVE.md`, deleted, recoverable from git history.
 - **A written definition of done.** The project declares the commands
   whose green means done, in `AGENTS.md` section 5. An agent loop exits
   on that proof, never on the appearance of completion
@@ -355,10 +354,10 @@ workflow, then paste.
 
 > Read `rules/lifecycle.md`. Finished work leaves the live tree, so
 > summarize this work into an `ARCHIVE.md` entry (`## Title (YYYY-MM-DD)`,
-> appended at the end), delete the files that have left the tree, and
-> regenerate the index with `scripts/archive-index.py` — never hand-edit
-> it. A doc nothing references is stale by definition. Run
-> `python3 scripts/check-all.py` until it is green. Do not push.
+> appended at the end — entries are never rewritten; corrections go in a
+> new entry), and delete the files that have left the tree. A doc nothing
+> references is stale by definition. Run `python3 scripts/check-all.py`
+> until it is green. Do not push.
 
 ## Tour of the repo
 
@@ -375,15 +374,13 @@ rules/             the discipline, one file per concern: context budget,
 runbooks/          operational guides, each with a status line: adopting
                    the harness, wiring gitnexus
 scripts/           the checkers (check-*.py), the shared config loader
-                   (harness_config.py), the archive generator
-                   (archive-index.py), and check-all.py, the runner
+                   (harness_config.py), and check-all.py, the runner
 tests/             one unit test per checker, plus smoke and dogfood
                    tests — the harness runs its own proof on itself
 templates/         harness.json and project-facts.md, the two copies you
                    make when adopting
 .github/           CI: unit tests + check-all on every pull request
-ARCHIVE.md         append-only log of finished work, with a generated
-                   index
+ARCHIVE.md         append-only log of finished work
 init.sh            validate the layout, check submodules, run everything
 ```
 
@@ -421,25 +418,13 @@ can run it.
 
 ## Adding your own checker
 
-One human correction earns one check: the fix a person had to make becomes
-the specification for a deterministic check, not another prose rule. The
-pattern never changes:
-
-1. A rule file in `rules/` stating the concern in one short paragraph.
-2. A failing unit test in `tests/` using a temporary fixture — the
-   contract first.
-3. The script in `scripts/`: a pure function plus a `main(argv)` returning
-   an exit code, `--config`/`--root` flags, negative cases in the test.
-4. Wiring: a line in `AGENTS.md` section 6, an entry in
-   `scripts/check-all.py`, and rows in the `HARNESS.md` tables.
-
-Step 2 is held by review, not by a checker of its own: a script whose
-only job is to verify that test files exist would itself need a test,
-and then a test for that — the regress never ends. The pairing is a
-convention (`rules/tdd.md`). Some concerns earn no checker at all — loop
-behavior (did the agent verify from the user's view?) is not tree-checkable;
-those stay rules, with fresh-context review as the backstop. Do not add a
-checker until a project earns it.
+One human correction earns one check; a speculative one is maintenance
+debt wearing a badge. The pattern — rule, failing test, script, wiring —
+lives in `HARNESS.md` ("Extending it"); the test-first order and its
+review backstop in `rules/tdd.md`. Some concerns earn no checker at all —
+loop behavior (did the agent verify from the user's view?) is not
+tree-checkable; those stay rules, with fresh-context review as the
+backstop. Do not add a checker until a project earns it.
 
 ## Products: the superproject shape
 

@@ -2,8 +2,7 @@
 """Run every harness checker; fail if any does.
 
 Single entry point for CI and init.sh. Each checker is a module in this
-directory with a main() returning an exit code. archive-index can mutate, so it
-runs in --check mode here.
+directory with a main() returning an exit code.
 """
 import importlib.util
 import sys
@@ -19,9 +18,7 @@ CHECKERS = [
     ("check-orphans", []),
     ("check-status", []),
     ("check-product", []),
-    ("check-roles", []),
     ("check-commits", []),
-    ("archive-index", ["--check"]),
 ]
 
 

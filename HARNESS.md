@@ -11,9 +11,8 @@ A project using this harness has, by construction:
 2. One source of truth per concern: docs the core cannot reach and broken
    pointers are caught; semantic duplication stays a review concern, not a
    machine check.
-3. Generated content owned by a generator with a `--check` mode and CI.
-4. A lifecycle rule that moves finished work out of the live tree.
-5. An enforcement ladder: rule, script, test, CI, so drift is loud and automatic.
+3. A lifecycle rule that moves finished work out of the live tree.
+4. An enforcement ladder: rule, script, test, CI, so drift is loud and automatic.
 
 ## The checkers
 
@@ -26,8 +25,6 @@ A project using this harness has, by construction:
 | `scripts/check-status.py` | runbooks carry a status line |
 | `scripts/check-product.py` | product repos stay free of agent artifacts |
 | `scripts/check-commits.py` | every commit subject is a conventional commit |
-| `scripts/check-roles.py` | agent role launchers route to their canonical skills |
-| `scripts/archive-index.py` | the archive index matches its sections |
 | `scripts/check-all.py` | all of the above, in one command |
 
 Each checker is a small script with a unit test under `tests/`. CI runs
@@ -54,7 +51,6 @@ key falls back to the built-in default, and CLI flags override the file.
 | product | forbidden | built-in | deny-list of agent-artifact names; replaces the default |
 | product | allow | [] | deny-list matches tolerated here; a directory entry tolerates its subtree |
 | product | skip_dirs | built-in | dirs the scan never descends into, incl. .gitnexus |
-| roles | (the list) | [] | one {name, agent, skill} record per agent role; empty skips the check |
 
 A real configuration, from a project whose core carries a generated indexer
 block, whose live docs are top-level files, and whose runbooks live in docs/:

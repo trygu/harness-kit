@@ -14,14 +14,12 @@ that its checks and proofs actually run.
   wording and grammar; test experts own the suite. Name each role by
   what it owns, what it must not touch, and the command that proves it
   done. A role you cannot bound is two roles.
-- The wiring is checkable, so it is checked: roles are declared in
-  harness.json (name, agent launcher, canonical skill), and
-  `scripts/check-roles.py` fails a missing launcher, an undescribed
-  skill, or a launcher that does not route to its exact skill. The
-  launcher skeleton is `templates/agent-role.md`. What the check proves
-  is wiring — the launcher exists and routes — not that the permissions
-  inside it hold the boundary; enforcing *what a role may do* is the
-  tool's job and review's, not the checker's.
+- The wiring is a convention, held by review: each role is a launcher —
+  one markdown file with frontmatter permissions, identity, and an
+  ownership boundary — that routes to a canonical skill owning the
+  domain detail. Enforcing *what a role may do* is the tool's job and
+  review's; a checker that only verifies files exist proves wiring,
+  never boundaries.
 - Bound the role mechanically where the tool allows it: deny the
   actions it must never take. An auditor denies edit, shell and
   subagent outright; an architect allows only its own record and
