@@ -3,6 +3,14 @@
 <!-- FILL: copy the block below into AGENTS.md section 5, replace the angle
 brackets with real values, then delete this marker. -->
 
+## What this project is
+
+- Name: <project name>
+- What it does: <one or two sentences — the thing you are making, in
+  plain words; every later fact is judged against it>
+- Who it is for: <who runs it, and why>
+- Stack: <language, framework, key dependencies>
+
 ## Sources of truth
 
 - <concern>: <path or doc that owns it>

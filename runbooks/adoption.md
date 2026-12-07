@@ -9,8 +9,10 @@
    is one you end up rewriting.
 2. Run `./init.sh`. It validates the layout, runs every checker, and flags any
    leftover `FILL` markers in the core.
-3. Fill section 5 of `AGENTS.md` from `templates/project-facts.md`: declare the
-   sources of truth, layout, build and release commands, and the definition of
+3. Fill section 5 of `AGENTS.md` from `templates/project-facts.md`. It
+   starts with what the project is — name, what it does, stack — the one
+   fact the agent cannot know and only you can supply; then the sources
+   of truth, layout, build and release commands, and the definition of
    done. Delete the markers.
 4. Wire code intelligence: `npm install -g gitnexus`, `gitnexus setup`, then
    index the repo — `runbooks/gitnexus.md`.

@@ -78,45 +78,97 @@ By construction, a project using this harness has:
 What you need: git, Python 3.12+ (standard library only — no pip
 installs), and a coding agent — [opencode](https://opencode.ai) or
 [Pi](https://pi.dev), or anything that reads markdown and runs shell
-commands. About 15 minutes. Your job is to create the repo and review
-what the agent reports; the agent runs the commands — "Who runs the
-scripts" below explains why.
+commands. About 15 minutes. Set your git identity first
+(`git config user.name`, `git config user.email`) — the runbook's step 1
+explains why. Your job is to create the repo, tell the agent what you
+are making, and review what it reports; the agent runs the commands —
+"Who runs the scripts" below explains why.
 
-### 1. Create the repo
+**The first thing you owe the agent is what you are making.** The name,
+what it is, the stack, how you know it works — one or two sentences in
+the first prompt. That declaration is what the agent writes into section
+5 of `AGENTS.md` (the project's facts), what the product scan judges
+against, and what every later task is measured by. An agent you do not
+tell what it is building will guess; an agent told will hold itself to
+your sentence.
 
-New project — the recommended shape keeps harness and products apart
-("Products" below):
+Both paths below use one running example, so you can see exactly where
+your own words go: **planner**, a small command-line tool, written in
+Python, that keeps one week's plan in a plain-text file.
 
-```
-git clone --depth 1 https://github.com/trygu/harness-kit my-harness
-rm -rf my-harness/.git
-cd my-harness
-git init && git add -A
-git commit -m "feat: adopt the harness-kit scaffold"
-```
+### Path A — the project already exists
 
-(Or use GitHub's "Use this template" button instead of the clone.)
-Then add your first product as a submodule — an existing repo, or one
-you create. The helper opts into the file transport git ≥ 2.38 blocks by
-default (for local paths only) and derives the name from the URL:
+planner lives at `https://github.com/you/planner` and works today.
 
-```
-scripts/add-product.py <product-url> [name]   # lands at repos/<name>
-```
+1. Create the harness repo and attach the product as a submodule:
 
-Existing project — copy the harness files into the repo root (the
-embedded shape: product and harness share one tree; "Products" explains
-the trade-off), and commit.
+   ```
+   git clone --depth 1 https://github.com/trygu/harness-kit my-harness
+   rm -rf my-harness/.git
+   cd my-harness
+   git init && git add -A
+   git commit -m "feat: adopt the harness-kit scaffold"
+   scripts/add-product.py https://github.com/you/planner
+   ```
 
-### 2. Hand it to the agent
+   (Or use GitHub's "Use this template" button instead of the clone.)
+   The product lands at `repos/planner`; the helper opts into the file
+   transport git ≥ 2.38 blocks by default (for local paths only) and
+   derives the name from the URL. This is the recommended shape —
+   harness and product apart, the product repo clean of agent tooling
+   ("Products" below explains why). If you would rather keep one repo,
+   copy the harness files into the product's root instead (the embedded
+   shape); the trade-off is one paragraph in "Products".
 
-Open the agent in the repo and paste this — it is the whole handoff:
+2. Open the agent in the harness repo and paste this — the whole
+   handoff, with your own declaration in place of planner's:
 
-> Read `AGENTS.md`. Run `./init.sh` and the unit tests, and report what
-> is red. Then fill section 5 of `AGENTS.md` with this project's facts
-> (shape: `templates/project-facts.md`), declare the product in
-> `harness.json` if there is one, and re-run the proof until it is
-> green. Do not push or publish anything.
+   > Read `AGENTS.md`. This project is **planner**: a small command-line
+   > tool, written in Python, that keeps one week's plan in a plain-text
+   > file. Its repo is the submodule at `repos/planner`; its tests are
+   > `pytest`. Run `./init.sh` and the unit tests, and report what is
+   > red. Then fill section 5 of `AGENTS.md` with these facts (shape:
+   > `templates/project-facts.md` — it starts with what the project is),
+   > declare the product in `harness.json` (`product.paths`:
+   > `repos/planner`), and re-run the proof until it is green. Do not
+   > push or publish anything.
+
+### Path B — the project does not exist yet
+
+planner is an idea; you are starting it from zero. Same shape, with one
+difference: the product repo is created first, because a submodule must
+point at a real commit.
+
+1. Create the harness repo exactly as in Path A step 1, minus the
+   add-product line.
+
+2. Create the product repo, give it its first commit, and attach it:
+
+   ```
+   cd ..                                   # next to the harness repo
+   mkdir planner && cd planner
+   git init && echo "# planner" > README.md
+   git add -A && git commit -m "chore: initial scaffold"
+   cd my-harness                           # back into the harness repo
+   scripts/add-product.py ../planner       # a local path; a forge URL works the same
+   ```
+
+3. Open the agent in the harness repo and paste — the same declaration,
+   plus the instruction that the product is empty and gets scaffolded
+   first:
+
+   > Read `AGENTS.md`. This project is **planner**: a small command-line
+   > tool, written in Python, that keeps one week's plan in a plain-text
+   > file. It does not exist yet — `repos/planner` holds one commit with
+   > a README. Scaffold it first: a Python package with a CLI entry
+   > point and a passing `pytest` suite. Then run `./init.sh` and the
+   > unit tests, and report what is red. Fill section 5 of `AGENTS.md`
+   > with these facts (shape: `templates/project-facts.md` — it starts
+   > with what the project is), declare the product in `harness.json`
+   > (`product.paths`: `repos/planner`), and re-run the proof until it
+   > is green. Do not push or publish anything.
+
+### What both paths end with
 
 The agent should report back: what was red, what it changed, what is
 green now. The proof is always these three commands — the contract
@@ -131,9 +183,7 @@ python3 -m unittest discover -s tests # every checker's contract
 Green looks like this (excerpt):
 
 ```
-pointers OK (30 references, skipped .gitnexus/, .claude/)
-8 checkers, all tested
-1 product repos clean
+pointers OK (29 references, skipped .gitnexus/, .claude/)
 all checkers pass
 ```
 
@@ -142,18 +192,16 @@ the agent declares that in `harness.json` (schema: `HARNESS.md`). CI
 (GitHub Actions, optional — any CI will do) runs the first two commands
 on every pull request, checking out submodules recursively.
 
-### 3. Wire code intelligence (recommended)
-
-Ask the agent to wire gitnexus — the paste-ready prompt is in
-"Paste-ready prompts" below. It installs, indexes, and commits the
-managed block. One time per machine: `gitnexus setup` writes the editor
-MCP configs.
+Recommended next step — wire code intelligence: ask the agent to wire
+gitnexus; the paste-ready prompt is in "Paste-ready prompts" below. It
+installs, indexes, and commits the managed block. One time per machine:
+`gitnexus setup` writes the editor MCP configs.
 
 ### Adoption is done when
 
 - `./init.sh` exits 0 and prints `all checkers pass`
-- section 5 of `AGENTS.md` holds your project's facts — no template
-  tokens left
+- section 5 of `AGENTS.md` holds your project's facts — starting with
+  what the project is — and no template tokens are left
 - your product is declared and scanned: `1 product repos clean`
 - you have reviewed the agent's diff
 
@@ -192,9 +240,9 @@ not a benchmarked result; test it against your own workload before you
 believe it. The docs are the prompt; the proof commands are the feedback
 loop.
 
-The paste-ready prompts are the interface: the first-session handoff is
-in "Getting started", step 2, and the reusable ones are collected in
-"Paste-ready prompts" below.
+The paste-ready prompts are the interface: the first-session handoffs
+are the two paths in "Getting started", and the reusable ones are
+collected in "Paste-ready prompts" below.
 
 The tool matters less than the contract: the agent exits on proof, never
 on the appearance of completion (`rules/done.md`), and it names a one-way
@@ -206,16 +254,34 @@ role must never touch, builder apart from grader (`rules/agent-roles.md`).
 
 ## Paste-ready prompts
 
-The interface between you and the agent is a paste-ready block: an
-imperative task, the proof it must exit on, and the guardrails it must
-not cross — above all, never pushing or publishing without your explicit
-yes (the agent names a one-way door before walking through it,
+The two handoffs in Getting started are the first prompts you paste;
+this is the rest of the library, for the loop after adoption. Every
+block has the same shape as those handoffs: an imperative task, the
+proof it must exit on, and the guardrails it must not cross — above
+all, never pushing or publishing without your explicit yes (the agent
+names a one-way door before walking through it,
 `rules/one-way-doors.md`). Each block also carries the reasoning behind
-its key move, not just the command: a small model that understands why a
-rule exists applies it where you did not think to instruct, and the
-linked rule holds the detail. The one-time adoption handoff is in
-Getting started, step 2; the reusable prompts are here. Adapt the
-`<angle-bracket>` parts to your workflow, then paste.
+its key move, not just the command: a small model that understands why
+a rule exists applies it where you did not think to instruct, and the
+linked rule holds the detail.
+
+The templates take `<angle-bracket>` parts. Here is the first one —
+"Do a task" — written out in full for the running example, planner, on
+an ordinary day two:
+
+> Read `AGENTS.md`. Then do this: add a `planner done` command that
+> marks a task complete in the plan file. Consult the code graph before
+> editing — impact first, never a text search as a substitute: a small
+> model pays for every guessed relationship, so the graph is its
+> scaffolding, not a luxury (`rules/code-intelligence.md`). Write the
+> failing test first for any new checker — a test never seen failing
+> proves nothing (`rules/tdd.md`). Run the declared proof in section 5
+> and the unit tests until they are green; done means proven, not
+> finished-looking (`rules/done.md`). Report what you changed and the
+> proof output. Do not push or publish anything.
+
+Adapt the `<angle-bracket>` parts of the remaining templates to your
+workflow, then paste.
 
 **Do a task**
 
@@ -312,7 +378,7 @@ scripts/           the checkers (check-*.py), the shared config loader
                    (harness_config.py), the archive generator
                    (archive-index.py), and check-all.py, the runner
 tests/             one unit test per checker, plus smoke and dogfood
-                   tests — the checkers are held to their own standard
+                   tests — the harness runs its own proof on itself
 templates/         harness.json and project-facts.md, the two copies you
                    make when adopting
 .github/           CI: unit tests + check-all on every pull request
@@ -367,8 +433,10 @@ pattern never changes:
 4. Wiring: a line in `AGENTS.md` section 6, an entry in
    `scripts/check-all.py`, and rows in the `HARNESS.md` tables.
 
-`scripts/check-tdd.py` enforces step 2: every `check*.py` without a test
-under `tests/` fails the build. Some concerns earn no checker — loop
+Step 2 is held by review, not by a checker of its own: a script whose
+only job is to verify that test files exist would itself need a test,
+and then a test for that — the regress never ends. The pairing is a
+convention (`rules/tdd.md`). Some concerns earn no checker at all — loop
 behavior (did the agent verify from the user's view?) is not tree-checkable;
 those stay rules, with fresh-context review as the backstop. Do not add a
 checker until a project earns it.
@@ -386,6 +454,9 @@ my-harness/           <- AGENTS.md, rules/, scripts/, CI
 Why: the product repo is what everyone else sees, and it should see only
 the product. Agent instructions, skills, and MCP config belong in the
 harness — product-side hooks would themselves be the banned artifacts.
+The embedded shape — harness files copied into the product's root —
+works too, but then product and harness share a tree, and there is no
+product boundary for the policy to protect.
 `scripts/check-product.py` scans each declared product
 (`product.paths` in harness.json) and fails on any AI artifact:
 `CLAUDE.md`, `AGENTS.md`, `.claude/`, and their kind — including
@@ -426,8 +497,6 @@ superproject, not the product's code.
 - **CI red, local green** — usually config drift: a checker reads a
   harness.json that CI sees but you edited locally, or the CI checkout
   lacks `submodules: recursive` and the product scan saw nothing.
-- **"N checkers, all tested" failing** — you added a `check*.py` without
-  `tests/test_<name>.py`. Write the contract first.
 - **Dangling pointer / orphan doc** — either the referenced file moved
   (update `AGENTS.md`; `scripts/check-pointers.py` verifies every
   backtick-quoted path resolves) or a doc stopped being referenced (link
