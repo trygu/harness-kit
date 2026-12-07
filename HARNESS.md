@@ -1,34 +1,48 @@
 # Harness
 
-What this harness guarantees, and how a project extends it. The always-loaded
-core is `AGENTS.md`; this file is the manual, read it on demand.
+What this harness checks, its limits, and how a project extends it. The
+always-loaded core is `AGENTS.md`; this file is the manual, read it on demand.
 
-## Guarantees
+## Verification contract
 
-A project using this harness has, by construction:
+A green run is deterministic evidence for the properties encoded by the
+checkers, within the current configuration and scanned tree. It is not a
+guarantee of product correctness or of compliance with every written rule.
 
-1. A small always-loaded core under an enforced line budget.
-2. One source of truth per concern: docs the core cannot reach and broken
-   pointers are caught; semantic duplication stays a review concern, not a
-   machine check.
-3. A lifecycle rule that moves finished work out of the live tree.
-4. An enforcement ladder: rule, script, test, CI, so drift is loud and automatic.
+The guides state the discipline; the sensors below check selected properties.
+Semantic duplication, documentation truth, architectural fit, adequate test
+coverage, lifecycle actions and role boundaries still need review. Runtime
+permissions are the runtime's responsibility (`rules/agent-roles.md`). The kit
+does not run the agent loop, archive work automatically or approve releases.
+
+Declare the proof in `AGENTS.md` section 5 before work starts. Run the harness
+checkers and unit tests, plus each attached product's declared proof inside
+that product. Red means correct and rerun, or escalate if it cannot be made
+green honestly (`rules/done.md`). Green satisfies that proof; human review
+and explicit consent for one-way doors remain separate requirements
+(`rules/one-way-doors.md`). The architecture diagram lives in `README.md`.
 
 ## The checkers
 
-| Script | Enforces |
+| Script | A passing run establishes |
 | --- | --- |
-| `scripts/check-budget.py` | the core file stays under the line budget |
-| `scripts/check-fill.py` | slot markers are gone from the core once filled |
-| `scripts/check-pointers.py` | every path the core references resolves |
-| `scripts/check-orphans.py` | every live doc is reachable from the entry points |
-| `scripts/check-status.py` | runbooks carry a status line |
-| `scripts/check-product.py` | product repos stay free of agent artifacts |
-| `scripts/check-commits.py` | every commit subject is a conventional commit |
-| `scripts/check-all.py` | all of the above, in one command |
+| `scripts/check-budget.py` | counted core lines fit the configured budget, excluding declared generated blocks |
+| `scripts/check-fill.py` | the core has no FILL comment markers; optional placeholder detection also passes |
+| `scripts/check-pointers.py` | recognized backtick-quoted core paths exist, apart from declared skips |
+| `scripts/check-orphans.py` | scanned live docs are reachable by filename/path mentions from configured entry-point names |
+| `scripts/check-status.py` | required runbooks exist and carry a status line; their freshness is not checked |
+| `scripts/check-product.py` | declared product trees exist, are nonempty and have no deny-listed names outside allowed/skipped paths |
+| `scripts/check-commits.py` | checked subjects are conventional: HEAD by default, an explicit range optionally; merge subjects are exempt |
+| `scripts/check-all.py` | all seven checkers above returned 0; it runs neither unit tests nor product tests |
 
-Each checker is a small script with a unit test under `tests/`. CI runs
-`scripts/check-all.py` on every pull request (`.github/workflows/drift.yml`).
+Each checker is a small script with unit tests under `tests/`. The supplied CI
+workflow runs those tests and `scripts/check-all.py` on pull requests and manual
+dispatch (`.github/workflows/drift.yml`) when enabled. Requiring that result
+before merge needs repository branch protection; this kit does not set it.
+`init.sh` checks for uninitialized submodules and runs `check-all.py`, not the
+unit tests. An empty `product.paths` skips the product scan; the commit check
+skips a non-git tree or one without commits. Defaults, overrides and exclusions
+are part of the evidence, not proof that omitted areas were checked.
 
 ## Project configuration
 

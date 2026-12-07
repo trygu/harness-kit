@@ -1,11 +1,10 @@
 # harness-kit
 
-A kit for the **outer harness** around coding agents. An agent is a model
-plus everything wrapped around it, and most of its reliability lives in that
-wrap: the instructions it reads before acting (**guides**) and the checks that
-catch it after (**sensors**). harness-kit is that wrap — a small always-loaded
-core, rules enforced by scripts, tests and CI instead of exhortation, and a
-definition of done that means *proven*, not *looks done*.
+A kit for the **outer harness** around coding agents: the instructions that
+steer work (**guides**), the deterministic checks that detect specific drift
+(**sensors**), and a definition of done that means *proven*, not *looks done*.
+This versioned layer persists across sessions and changes of agent runtime or
+model. Both are replaceable; neither is harness-kit itself.
 
 It is built for serious work with LLMs, especially small ones: a minimal,
 enforced context is what keeps a small model sharp instead of hedging.
@@ -15,8 +14,26 @@ runtime you already use. The framing follows current "harness engineering"
 usage: guides steer feed-forward, sensors correct feed-back.)*
 
 This README explains how to use it. `HARNESS.md` is the reference manual —
-the guarantees, the checker table, the full configuration schema. Start with
+the verification contract, checker table and configuration reference. Start with
 `AGENTS.md`, the always-loaded core, then come back here.
+
+## How the harness works
+
+![Architecture: human governance directs an outer harness of guides and sensors around a replaceable agent runtime and model. Failed proof returns to the agent; passing evidence goes to human review. Product code and tests remain across a separate boundary.](docs/harness-architecture.svg)
+
+The diagram shows the recommended superproject shape ("Products" below).
+This kit ships the guides and harness sensors, not the runtime, model or
+product. The runtime drives the loop: red means fix and rerun, or escalate
+when blocked; green proves only the declared checks passed. It does not
+approve a release. `check-all.py` checks harness policy, including the product
+artifact boundary; it does not run the product's tests. Product proof belongs
+in `AGENTS.md` section 5 and runs separately inside the product repo.
+
+The human owns intent, architecture, acceptance criteria and one-way-door
+decisions (`rules/one-way-doors.md`). Corrections can improve a guide or earn
+a new sensor through the test-first pattern in `HARNESS.md`. The harness is
+durable, not frozen; it keeps sources of truth and git history rather than
+an automatic memory service.
 
 ## Who this is for
 
@@ -27,7 +44,7 @@ You keep agents in real repos across sessions, you make multi-file changes you
 have to maintain, and you ship the products they touch. You want to *trust* the
 agent between checkpoints, so the harness carries the discipline — guides that
 steer it before it acts, sensors that make drift loud before it reaches you —
-and you stop re-reading every diff and re-explaining every rule.
+and you review its evidence and decisions against explicit criteria.
 
 It is **not** for throwaway prototypes, single-prompt toys, or anyone who enjoys
 reviewing every line by hand anyway. Disposable change needs no harness; this
@@ -46,27 +63,29 @@ invisible next week, the doc nobody references is a lie, "done" means
 This harness attacks both with the same mechanism: a small always-loaded
 core that points instead of contains, and deterministic checkers that make
 drift loud instead of gradual. A rule alone is aspirational. A rule with a
-script, a test, and a CI step is a guarantee.
+script, a test, and a CI step can detect the specific violation it encodes
+when those checks run. Other concerns still need review.
 
 ## What you get
 
-By construction, a project using this harness has:
+The kit provides:
 
 - **A small core.** `AGENTS.md` stays under an enforced line budget
   (`scripts/check-budget.py`). It holds rules and pointers — the model's
   working memory, not its library.
 - **One source of truth per concern.** Detail lives in `rules/`,
   `runbooks/`, or the project's own docs; the core points at it.
-  `scripts/check-orphans.py` flags any doc the core cannot reach, and
-  `scripts/check-pointers.py` fails a broken pointer — dead docs and dead
-  links are loud. (Semantic duplication is review's job, not a machine
-  check.)
-- **Enforcement, not exhortation.** Every concern that can be checked
-  from the file tree has a checker under `scripts/`, a unit test under
-  `tests/`, and a CI step (`.github/workflows/drift.yml` runs both on
-  every pull request).
-- **A lifecycle.** Finished work leaves the live tree: summarized into
-  `ARCHIVE.md`, deleted, recoverable from git history.
+  `scripts/check-orphans.py` flags scanned docs unreachable by filename or
+  path mentions from the configured entry points. `scripts/check-pointers.py`
+  checks recognized backtick-quoted paths in the core, with declared skips.
+  Semantic duplication and whether docs tell the truth remain review's job.
+- **Enforcement for selected concerns.** Seven checkers under `scripts/`
+  have unit tests under `tests/`; `.github/workflows/drift.yml` runs both on
+  pull requests when that workflow is enabled. Scope and exclusions are
+  declared in `harness.json`; `HARNESS.md` states what each checker proves.
+- **A lifecycle rule.** Finished work leaves the live tree: summarized into
+  `ARCHIVE.md`, deleted, recoverable from git history. The agent performs
+  this step; no automatic archival or archive-integrity checker is shipped.
 - **A written definition of done.** The project declares the commands
   whose green means done, in `AGENTS.md` section 5. An agent loop exits
   on that proof, never on the appearance of completion
@@ -106,8 +125,7 @@ planner lives at `https://github.com/you/planner` and works today.
    rm -rf my-harness/.git
    ```
 
-   (GitHub's "Use this template" button does the same with no shell at
-   all. Prefer one repo? Copy the harness files into your project's root
+   (Prefer one repo? Copy the harness files into your project's root
    instead — "Products" gives the trade-off.)
 
 2. Open the agent in that repo and paste — your declaration in place of
@@ -154,13 +172,13 @@ planner is an idea; you are starting it from zero.
 ### What both paths end with
 
 The agent should report back: what was red, what it changed, what is
-green now. The proof is always these three commands — the contract
-between you and the agent, and what "done" means:
+green now. These three commands verify the harness; an attached product
+also needs its own proof, declared in `AGENTS.md` section 5:
 
 ```
 python3 scripts/check-all.py          # every checker, one command
 python3 -m unittest discover -s tests # every checker's contract
-./init.sh                             # layout + everything above
+./init.sh                             # submodule check + check-all; no unit tests
 ```
 
 If the defaults don't fit — a relocated core, a bigger line budget —
@@ -188,10 +206,12 @@ The step-by-step adoption runbook, including the superproject shape, is
 
 In day-to-day work, not you. The harness is built to be driven by a
 coding agent: the agent reads `AGENTS.md`, does the work, and runs the
-declared proof — `scripts/check-all.py` and the unit tests — as its exit
-condition. Green is done; red keeps the loop alive. You review what the
-agent reports and what CI says. The three commands above are the contract
-between you and the agent, not homework for either of you.
+declared proof — harness checks, unit tests and any product proof — as its
+exit condition. Green satisfies that proof; red keeps the loop alive or
+requires escalation. The kit supplies no scheduler or runtime stop hook to
+force this behavior. You review what the agent reports and what CI says.
+The three commands above are the contract between you and the agent, not
+homework for either of you.
 
 Any agent that reads markdown and runs shell commands can drive it — the
 scripts are plain stdlib Python, no framework, nothing to install. Two
@@ -206,7 +226,7 @@ recommendations from practice:
 
 The harness is optimized for small and local models — **Qwen 4 35B
 (MoE)**, **Qwen 3.8 27B**, and their class. That is the design target,
-not an afterthought: a core small enough for any context window, a code
+not an afterthought: a core with an explicit line budget, a code
 graph that carries the structural knowledge a 27B model should not have
 to hold, and checkers that turn "looks done" into "exits 0". The claim
 is narrower than "small matches large": a small enforced context and a
@@ -341,7 +361,7 @@ workflow, then paste.
 ```
 AGENTS.md          always-loaded core: rules and a map — the model reads
                    this first; you edit it least
-HARNESS.md         the manual: guarantees, checker table, config schema,
+HARNESS.md         the manual: verification contract, checker table, config,
                    the extension pattern
 README.md          this file: how to use the harness
 rules/             the discipline, one file per concern: context budget,
@@ -358,7 +378,7 @@ templates/         harness.json and project-facts.md, the two copies you
                    make when adopting
 .github/           CI: unit tests + check-all on every pull request
 ARCHIVE.md         append-only log of finished work
-init.sh            validate the layout, check submodules, run everything
+init.sh            check submodules and run check-all; no unit tests
 ```
 
 A few things are deliberately absent: no package manager, no runtime
@@ -368,9 +388,10 @@ can run it.
 
 ## Day to day: how an agent works under this harness
 
-1. **Read the core.** `AGENTS.md` is under ~150 lines by construction. It
-   says what the rules are and where the detail lives. The agent follows
-   pointers instead of carrying the library.
+1. **Read the core.** `AGENTS.md` has a default budget of 150 handwritten
+   lines; declared generated blocks are excluded, but still loaded. It says
+   what the rules are and where the detail lives. The agent follows pointers
+   instead of carrying the library.
 2. **Consult the graph.** Before editing, the agent looks up the symbols
    it will touch (`rules/code-intelligence.md`): what they are, who calls
    them, what an edit would break. For small local models the graph is
@@ -379,12 +400,13 @@ can run it.
 3. **Test first when adding a checker.** The contract is written before
    the code that satisfies it (`rules/tdd.md`): a test never seen failing
    proves nothing.
-4. **Edit, then gate.** After the edit, `detect_changes` bounds the blast
-   radius mechanically, before any human review spends attention on it.
+4. **Edit, then gate.** After the edit, `detect_changes` reports the indexed
+   blast radius. Verify gaps in source before treating it as complete
+   (`rules/code-intelligence.md`).
 5. **Run the declared proof.** The definition of done lives in
-   `AGENTS.md` section 5. Green means done; red keeps the loop alive;
-   un-greenable means stop and escalate, never ship on optimism
-   (`rules/done.md`).
+   `AGENTS.md` section 5. Green satisfies the declared checks; red keeps
+   the loop alive; un-greenable means stop and escalate, never ship on
+   optimism (`rules/done.md`).
 6. **Respect one-way doors.** Reversible moves happen fast. Irreversible
    moves — pushing, publishing, migrating data, rewriting shared history —
    get named and a human's explicit yes before anyone walks through
@@ -460,9 +482,9 @@ superproject, not the product's code.
   harness.json that CI sees but you edited locally, or the CI checkout
   lacks `submodules: recursive` and the product scan saw nothing.
 - **Dangling pointer / orphan doc** — either the referenced file moved
-  (update `AGENTS.md`; `scripts/check-pointers.py` verifies every
-  backtick-quoted path resolves) or a doc stopped being referenced (link
-  it from the core, or archive it).
+  (update `AGENTS.md`; `scripts/check-pointers.py` verifies recognized
+  backtick-quoted paths there, apart from declared skips) or a doc stopped
+  being referenced (link it from the core, or archive it).
 - **AGENTS.md over budget** — the core grew. Move detail into `rules/` or
   `HARNESS.md` and leave a pointer; that is what the budget is for.
 
