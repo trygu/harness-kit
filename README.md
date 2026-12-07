@@ -14,6 +14,26 @@ enforced context is what keeps a small model sharp instead of hedging.
 runtime you already use. The framing follows current "harness engineering"
 usage: guides steer feed-forward, sensors correct feed-back.)*
 
+The mechanism in one picture:
+
+```mermaid
+flowchart TD
+    H["You — declare what you are making:<br/>name, what it does, stack, how it's proven"]
+    C["Guides · feed-forward<br/>AGENTS.md, the always-loaded core:<br/>rules and pointers, your facts in section 5"]
+    R["rules/ — one short file per concern,<br/>the library the core points into"]
+    W["The agent works<br/>graph before edits, tests before code"]
+    P{"Sensors · feed-back<br/>proof green? check-all + unit tests"}
+    F["Red keeps the loop alive:<br/>fix the root cause, re-run —<br/>never ship on optimism"]
+    D["Done = proven — you review the diff;<br/>one-way doors need your explicit yes"]
+    A["Finished work leaves the live tree:<br/>summarized into ARCHIVE.md"]
+
+    H --> C --> W
+    R -. steers .-> W
+    W --> P
+    P -->|red| F --> W
+    P -->|green| D --> A
+```
+
 This README explains how to use it. `HARNESS.md` is the reference manual —
 the guarantees, the checker table, the full configuration schema. Start with
 `AGENTS.md`, the always-loaded core, then come back here.
