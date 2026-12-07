@@ -178,7 +178,7 @@ installs, indexes, and commits the managed block. One time per machine:
 - `./init.sh` exits 0 and prints `all checkers pass`
 - section 5 of `AGENTS.md` holds your project's facts — starting with
   what the project is — and no template tokens are left
-- your product is declared and scanned: `1 product repos clean`
+- your product is declared and scanned — the product checker exits 0
 - you have reviewed the agent's diff
 
 The step-by-step adoption runbook, including the superproject shape, is
