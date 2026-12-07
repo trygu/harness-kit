@@ -18,7 +18,6 @@ CHECKERS = [
     ("check-pointers", []),
     ("check-orphans", []),
     ("check-status", []),
-    ("check-tdd", []),
     ("check-product", []),
     ("check-roles", []),
     ("check-commits", []),

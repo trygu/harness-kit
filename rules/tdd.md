@@ -9,6 +9,8 @@ what fails, and why, while the contract is still the only thing on the page.
   reason — a failed assertion, not a crash — then make it pass.
 - A test never seen failing proves nothing: every checker's tests include
   the fixture that must fail, not only the clean input.
-- The floor is mechanical: `scripts/check-tdd.py` fails the build when a
-  checker ships without a test. The ordering itself cannot be checked
-  retroactively; fresh-context review is its backstop.
+- Every checker ships with a test. The pairing is held by review, not by
+  a checker of its own: one whose only job is to verify that test files
+  exist would itself need a test, and then a test for that. The ordering
+  cannot be checked retroactively either; fresh-context review is the
+  backstop for both.

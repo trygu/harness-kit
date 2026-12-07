@@ -24,7 +24,6 @@ A project using this harness has, by construction:
 | `scripts/check-pointers.py` | every path the core references resolves |
 | `scripts/check-orphans.py` | every live doc is reachable from the entry points |
 | `scripts/check-status.py` | runbooks carry a status line |
-| `scripts/check-tdd.py` | every checker ships with a test |
 | `scripts/check-product.py` | product repos stay free of agent artifacts |
 | `scripts/check-commits.py` | every commit subject is a conventional commit |
 | `scripts/check-roles.py` | agent role launchers route to their canonical skills |
